@@ -2,6 +2,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 export type CampusEvent = {
   id: string;
+  societyId?: string; // The hosting society's ID, if applicable
   title: string;
   hostName: string;
   campus: 'Farnham' | 'Epsom' | 'Canterbury';
@@ -16,6 +17,7 @@ export type CampusEvent = {
 export const CAMPUS_EVENTS: CampusEvent[] = [
   {
     id: 'evt-1',
+    societyId: 'soc-1',
     title: 'Cirque De Slay',
     hostName: 'Drag Society',
     campus: 'Farnham',

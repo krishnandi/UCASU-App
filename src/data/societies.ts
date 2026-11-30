@@ -13,12 +13,16 @@ export interface Society {
   bg: string;
   image: any;
   about: string;
+
+  /**
+   * @deprecated Link events with CampusEvent.societyId in event.ts instead of using this property. This property is kept for backward compatibility and will be removed in a future version.
+   */
   events: SocietyEvent[];
 }
 
 export const SOCIETIES_RAW: Society[] = [
     {
-    id: '1',
+    id: 'soc-1',
     name: 'Drag Society',
     campus: 'Farnham',
     price: 5,
@@ -36,7 +40,7 @@ export const SOCIETIES_RAW: Society[] = [
     ],
   },
   {
-    id: '2',
+    id: 'soc-2',
     name: 'Animation Society',
     campus: 'Farnham',
     price: 5,
@@ -47,7 +51,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
   {
-    id: '3',
+    id: 'soc-3',
     name: 'Hellcats Cheerleading',
     campus: 'Farnham',
     price: 80,
@@ -58,7 +62,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
   {
-    id: '4',
+    id: 'soc-4',
     name: 'K-Pop Dance Club',
     campus: 'Farnham',
     price: 0,
@@ -68,7 +72,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '5',
+    id: 'soc-5',
     name: 'Boxing Society',
     campus: 'Farnham',
     price: 40,
@@ -79,7 +83,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '6',
+    id: 'soc-6',
     name: 'Book Club',
     campus: 'Farnham',
     price: 0,
@@ -90,7 +94,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '7',
+    id: 'soc-7',
     name: 'Indian Society',
     campus: 'Epsom',
     price: 0,
@@ -101,7 +105,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
    {
-    id: '8',
+    id: 'soc-8',
     name: 'Debate Society',
     campus: 'Canterbury',
     price: 0,
@@ -112,7 +116,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
    {
-    id: '9',
+    id: 'soc-9',
     name: 'African-Caribbean Society',
     campus: 'Farnham',
     price: 0,
@@ -123,7 +127,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
    {
-    id: '10',
+    id: 'soc-10',
     name: 'Anime and Manga Society',
     campus: 'Farnham',
     price: 0,
@@ -134,7 +138,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '11',
+    id: 'soc-11',
     name: 'Blood on the Clocktower Society',
     campus: 'Farnham',
     price: 0,
@@ -145,7 +149,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '12',
+    id: 'soc-12',
     name: 'Christian Union',
     campus: 'Farnham',
     price: 0,
@@ -156,7 +160,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '13',
+    id: 'soc-13',
     name: "Christ's Army Society",
     campus: 'Farnham',
     price: 0,
@@ -167,7 +171,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '14',
+    id: 'soc-14',
     name: "Comic Media Society",
     campus: 'Farnham',
     price: 0,
@@ -178,7 +182,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '15',
+    id: 'soc-15',
     name: "Cosplay Society",
     campus: 'Farnham',
     price: 0,
@@ -189,7 +193,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '16',
+    id: 'soc-16',
     name: "Creative Writing Society",
     campus: 'Farnham',
     price: 0,
@@ -200,7 +204,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '17',
+    id: 'soc-17',
     name: "Dance Club",
     campus: 'Farnham',
     price: 0,
@@ -211,7 +215,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '18',
+    id: 'soc-18',
     name: "Disabled Students Society",
     campus: 'Farnham',
     price: 0,
@@ -222,7 +226,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '19',
+    id: 'soc-19',
     name: "Dungeons and Dragons Society",
     campus: 'Farnham',
     price: 0,
@@ -233,7 +237,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '20',
+    id: 'soc-20',
     name: "ESports & Online Gamers Society",
     campus: 'Farnham',
     price: 0,
@@ -244,7 +248,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '21',
+    id: 'soc-21',
     name: "Feminist Film Society",
     campus: 'Farnham',
     price: 0,
@@ -255,7 +259,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '22',
+    id: 'soc-22',
     name: "Fencing Club",
     campus: 'Farnham',
     price: 60,
@@ -266,7 +270,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '23',
+    id: 'soc-23',
     name: "Film Society",
     campus: 'Farnham',
     price: 0,
@@ -277,7 +281,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '24',
+    id: 'soc-24',
     name: "Games Society",
     campus: 'Farnham',
     price: 0,
@@ -288,7 +292,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '25',
+    id: 'soc-25',
     name: "International Film Society",
     campus: 'Farnham',
     price: 0,
@@ -299,7 +303,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '26',
+    id: 'soc-26',
     name: "Knitting and Crochet Society",
     campus: 'Farnham',
     price: 0,
@@ -310,7 +314,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '27',
+    id: 'soc-27',
     name: "Music Society",
     campus: 'Farnham',
     price: 5,
@@ -321,7 +325,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '28',
+    id: 'soc-28',
     name: "Musical Theatre Society",
     campus: 'Farnham',
     price: 0,
@@ -332,7 +336,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '29',
+    id: 'soc-29',
     name: "Neurodivergent Social Society (NSS)",
     campus: 'Farnham',
     price: 0,
@@ -343,7 +347,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '30',
+    id: 'soc-30',
     name: "Pole Fitness Club",
     campus: 'Farnham',
     price: 74,
@@ -354,7 +358,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '31',
+    id: 'soc-31',
     name: "Roller Skate Club",
     campus: 'Farnham',
     price: 5,
@@ -365,7 +369,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '32',
+    id: 'soc-32',
     name: "Sci-Fi and Fantasy Society",
     campus: 'Farnham',
     price: 0,
@@ -376,7 +380,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '33',
+    id: 'soc-33',
     name: "Student Magazine Society",
     campus: 'Farnham',
     price: 0,
@@ -387,7 +391,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '34',
+    id: 'soc-34',
     name: "Survival Games Society",
     campus: 'Farnham',
     price: 0,
@@ -398,7 +402,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '35',
+    id: 'soc-35',
     name: "Sustainability Society",
     campus: 'Farnham',
     price: 0,
@@ -409,7 +413,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '36',
+    id: 'soc-36',
     name: "Tabletop Gaming Society",
     campus: 'Farnham',
     price: 0,
@@ -420,7 +424,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '37',
+    id: 'soc-37',
     name: "Vocaloid Society",
     campus: 'Farnham',
     price: 0,
@@ -431,7 +435,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '38',
+    id: 'soc-38',
     name: "what the Fork",
     campus: 'Farnham',
     price: 0,
@@ -442,7 +446,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '39',
+    id: 'soc-39',
     name: "Witchcraft Society",
     campus: 'Farnham',
     price: 0,
@@ -453,7 +457,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '40',
+    id: 'soc-40',
     name: "XR Innovations Society",
     campus: 'Farnham',
     price: 0,
@@ -464,7 +468,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '41',
+    id: 'soc-41',
     name: "Yoga Club",
     campus: 'Farnham',
     price: 40,
@@ -475,7 +479,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '42',
+    id: 'soc-42',
     name: "The Secret Society of Societal Secretiveness and Supernatural Shenanigans",
     campus: 'Farnham',
     price: 2.39,
@@ -486,7 +490,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
   {
-    id: '43',
+    id: 'soc-43',
     name: "Indian Society",
     campus: 'Farnham',
     price: 0,
@@ -497,7 +501,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '44',
+    id: 'soc-44',
     name: "Creative Crafties Society",
     campus: 'Canterbury',
     price: 10,
@@ -508,7 +512,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '45',
+    id: 'soc-45',
     name: "F1 Society",
     campus: 'Canterbury',
     price: 0,
@@ -519,7 +523,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '46',
+    id: 'soc-46',
     name: "Kalako Club",
     campus: 'Canterbury',
     price: 15,
@@ -530,7 +534,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '47',
+    id: 'soc-47',
     name: "Pride Society",
     campus: 'Canterbury',
     price: 0,
@@ -541,7 +545,7 @@ export const SOCIETIES_RAW: Society[] = [
     events: [],
   },
     {
-    id: '48',
+    id: 'soc-48',
     name: "RPG & Table Top Gaming Society",
     campus: 'Canterbury',
     price: 7.50,

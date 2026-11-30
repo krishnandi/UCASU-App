@@ -3,29 +3,32 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-    FlatList,
-    Image,
-    Pressable,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    View,
+  FlatList,
+  Image,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { TopSearchHeader } from '@/components/TopSearchHeader';
-import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
+// REMOVE: import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
+import { useSocietyData } from '@/context/society-data-context';
+import { type CampusEvent } from '@/data/events';
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'] as const;
 
 export default function EventsScreen() {
   const router = useRouter();
+  const { events } = useSocietyData();
   const [selectedCampus, setSelectedCampus] = useState<(typeof CAMPUSES)[number]>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return CAMPUS_EVENTS.filter((event) => {
+    return events.filter((event) => {
       const matchesCampus = selectedCampus === 'All' || event.campus === selectedCampus;
       const matchesQuery =
         !q ||
@@ -34,7 +37,7 @@ export default function EventsScreen() {
         event.venue.toLowerCase().includes(q);
       return matchesCampus && matchesQuery;
     });
-  }, [selectedCampus, searchQuery]);
+  }, [selectedCampus, searchQuery, events]);
 
   const toggleSaved = (id: string) => {
     setSavedIds((prev) =>

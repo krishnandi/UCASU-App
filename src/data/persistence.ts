@@ -1,0 +1,49 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { CampusEvent } from './events';
+import type { Society } from './societies';
+
+// The key name used to store and retrieve society data from AsyncStorage
+const STORAGE_KEY = 'ucasu:society-data';
+
+
+// Types for storing and patching data
+export type StoredEvent = Omit<CampusEvent, 'image'>;
+export type SocietyPatch = Partial<Pick<Society, 'name' | 'about' | 'price'>>;
+export type EventPatch = Partial<Omit<StoredEvent, 'id' | 'societyId'>>;
+
+export type PersistedData = {
+    societyPatches: Record<string, SocietyPatch>;
+    eventPatches: Record<string, EventPatch>;
+    createdEvents: StoredEvent[];
+};
+
+// Default empty data structure for persistence
+export const EMPTY_DATA: PersistedData = {
+    societyPatches: {},
+    eventPatches: {},
+    createdEvents: [],
+};
+
+// Loading persisted data from AsyncStorage
+export async function loadPersistedData(): Promise<PersistedData> {
+    try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (!raw) return EMPTY_DATA;
+        return { ...EMPTY_DATA, ...JSON.parse(raw) };
+    } catch (error) {
+        console.warn('Failed to load society data:', error);
+        return EMPTY_DATA;
+    }
+}
+
+// Saving persisted data to AsyncStorage
+export async function savePersistedData(data: PersistedData): Promise<void> {
+    try {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        console.warn('Failed to save society data:', error);
+    }
+}
+
+

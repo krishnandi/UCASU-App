@@ -1,4 +1,6 @@
-import { SOCIETIES } from '@/data/societies';
+// REMOVE: import { SOCIETIES } from '@/data/societies';
+import { useSocietyData } from '@/context/society-data-context';
+
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -15,10 +17,11 @@ import {
 export default function SocietyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { getSociety, getEventsForSociety } = useSocietyData();
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
-  const society = SOCIETIES.find((s) => s.id === id);
+  const society = getSociety(id);
 
   if (!society) {
     return (
@@ -27,6 +30,8 @@ export default function SocietyDetailScreen() {
       </View>
     );
   }
+
+  const events = getEventsForSociety(society.id);
 
   return (
     <View style={styles.screen}>
@@ -93,7 +98,7 @@ export default function SocietyDetailScreen() {
 
           {/* Upcoming Events */}
           <Text style={styles.sectionHeading}>Upcoming events</Text>
-          {society.events.length === 0 ? (
+          {events.length === 0 ? (
             <View style={styles.emptyEvents}>
               <Text style={styles.emptyTitle}>No events posted yet</Text>
               <Text style={styles.emptySub}>
@@ -101,7 +106,7 @@ export default function SocietyDetailScreen() {
               </Text>
             </View>
           ) : (
-            society.events.map((ev) => (
+            events.map((ev) => (
               <Pressable
                 key={ev.id}
                 onPress={() =>
@@ -116,13 +121,15 @@ export default function SocietyDetailScreen() {
                 ]}
               >
                 <Image
-                  source={ev.image ?? society.image}
+                  source={ev.image}
                   style={styles.eventThumb}
                   resizeMode="cover"
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.eventTitle}>{ev.title}</Text>
-                  <Text style={styles.eventMeta}>{ev.dateLocation}</Text>
+                  <Text style={styles.eventMeta}>{ev.dateLabel} · {ev.venue} · {ev.price === 0 ? 'Free' : 
+                  `£${ev.price.toFixed(2)}`}
+                  </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color="#888" />
               </Pressable>
