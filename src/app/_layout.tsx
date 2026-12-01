@@ -6,13 +6,21 @@ import { useEffect } from 'react';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthProvider } from '@/context/auth-context';
+import { SocietyDataProvider, useSocietyData } from '@/context/society-data-context';
+
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
+  const { isReady } = useSocietyData();
+  
   useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+
+  if (isReady) SplashScreen.hideAsync();
+  }, [isReady]);
+
+  // If the society data isn't ready yet, we don't render the navigator to avoid showing old data.
+  if (!isReady) return null; 
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -25,10 +33,16 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <ThemeProvider value={DefaultTheme}>
+      {/* <ThemeProvider value={DefaultTheme}>
         <AnimatedSplashOverlay />
         <RootNavigator />
-      </ThemeProvider>
+      </ThemeProvider> */}
+      <SocietyDataProvider>
+        <ThemeProvider value={DefaultTheme}>
+          <AnimatedSplashOverlay />
+          <RootNavigator />
+        </ThemeProvider>
+      </SocietyDataProvider>
     </AuthProvider>
   );
 }

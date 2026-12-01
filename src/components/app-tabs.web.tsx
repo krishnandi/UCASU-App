@@ -1,7 +1,11 @@
+import { useAuth } from '@/context/auth-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
 export default function AppTabsWeb() {
+  const { currentUser } = useAuth();
+  const isPresident = currentUser.role === 'president';
+
   return (
     <Tabs
       screenOptions={{
@@ -49,6 +53,23 @@ export default function AppTabsWeb() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="dashboard"
+        options={{
+          title: 'Dashboard',
+          // Hide the tab for non-presidents. true -> undefined, false -> null
+          href: isPresident ? undefined : null, 
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'briefcase' : 'briefcase-outline'}
+              size={22}
+              color={focused ? '#3D3D3D' : '#9CA3AF'}
+            />
+          ),
+        }}
+      />
+      
       <Tabs.Screen
         name="profile"
         options={{

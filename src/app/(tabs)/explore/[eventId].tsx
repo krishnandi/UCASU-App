@@ -2,23 +2,26 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
-import { CAMPUS_EVENTS } from '@/data/events';
+// REMOVE: import { CAMPUS_EVENTS } from '@/data/events';
+
+import { useSocietyData } from '@/context/society-data-context';
 
 export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const router = useRouter();
+  const { getEvent } = useSocietyData();
   const [saved, setSaved] = useState(false);
   const [rsvped, setRsvped] = useState(false);
 
-  const event = CAMPUS_EVENTS.find((e) => e.id === eventId);
+  const event = getEvent(eventId);
 
   if (!event) {
     return (

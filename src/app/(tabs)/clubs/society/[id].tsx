@@ -1,4 +1,6 @@
-import { SOCIETIES } from '@/data/societies';
+// REMOVE: import { SOCIETIES } from '@/data/societies';
+import { useSocietyData } from '@/context/society-data-context';
+
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,13 +14,20 @@ import {
   View,
 } from 'react-native';
 
-export default function SocietyDetailScreen() {
+type Props = {
+  // Shown from the president dashboard: add a banner and turns off actions
+  isPreview?: boolean;
+};
+
+// If non-president open the society page, isPreview = false. If president opens the society page from the dashboard, isPreview = true.
+export default function SocietyDetailScreen( { isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { getSociety, getEventsForSociety } = useSocietyData();
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
-  const society = SOCIETIES.find((s) => s.id === id);
+  const society = getSociety(id);
 
   if (!society) {
     return (
@@ -28,6 +37,8 @@ export default function SocietyDetailScreen() {
     );
   }
 
+  const events = getEventsForSociety(society.id); 
+
   return (
     <View style={styles.screen}>
       {/* Top Teal SU Header */}
@@ -36,6 +47,16 @@ export default function SocietyDetailScreen() {
           <Text style={styles.suText}>SU</Text>
         </View>
       </View>
+
+      {/* Shown only in preview mode (president dashboard)*/}
+      { isPreview && ( 
+        <View style={styles.previewBanner}>
+          <Ionicons name="eye-outline" size={15} color="#92400E" />
+          <Text style={styles.previewBannerText}>
+            Preview · This is what students see
+          </Text>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Hero Banner */}
@@ -82,8 +103,11 @@ export default function SocietyDetailScreen() {
               </Text>
               <Text style={styles.priceSub}>Membership · per year</Text>
             </View>
-            <Pressable style={styles.joinBtn}>
-              <Text style={styles.joinBtnText}>Join society</Text>
+            <Pressable 
+            disabled={isPreview}
+            style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
+            >
+              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
             </Pressable>
           </View>
 
@@ -93,7 +117,7 @@ export default function SocietyDetailScreen() {
 
           {/* Upcoming Events */}
           <Text style={styles.sectionHeading}>Upcoming events</Text>
-          {society.events.length === 0 ? (
+          {events.length === 0 ? (
             <View style={styles.emptyEvents}>
               <Text style={styles.emptyTitle}>No events posted yet</Text>
               <Text style={styles.emptySub}>
@@ -101,9 +125,10 @@ export default function SocietyDetailScreen() {
               </Text>
             </View>
           ) : (
-            society.events.map((ev) => (
+            events.map((ev) => (
               <Pressable
                 key={ev.id}
+                disabled={isPreview}
                 onPress={() =>
                   router.push({
                     pathname: '/(tabs)/explore/[eventId]',
@@ -116,15 +141,17 @@ export default function SocietyDetailScreen() {
                 ]}
               >
                 <Image
-                  source={ev.image ?? society.image}
+                  source={ev.image}
                   style={styles.eventThumb}
                   resizeMode="cover"
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.eventTitle}>{ev.title}</Text>
-                  <Text style={styles.eventMeta}>{ev.dateLocation}</Text>
+                  <Text style={styles.eventMeta}>{ev.dateLabel} · {ev.venue} · {ev.price === 0 ? 'Free' : 
+                  `£${ev.price.toFixed(2)}`}
+                  </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#888" />
+               {!isPreview && <Ionicons name="chevron-forward" size={18} color="#888" />}
               </Pressable>
             ))
           )}
@@ -265,4 +292,20 @@ const styles = StyleSheet.create({
   },
   reminderTitle: { fontSize: 14, fontWeight: '700', color: '#111' },
   reminderSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+
+  previewBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: '#FEF3C7',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FDE68A',
+  },
+  previewBannerText: { fontSize: 12, fontWeight: '700', color: '#92400E' },
+  joinBtnPreview: { backgroundColor: '#CFEFEC' },
+  joinBtnTextPreview: { color: '#0F6E64' },
+
 });

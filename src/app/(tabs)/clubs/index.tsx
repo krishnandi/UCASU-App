@@ -3,20 +3,22 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SocietyCard } from '@/components/SocietyCard';
-import { SOCIETIES, type Society } from '@/data/societies';
+// REMOVE: import { SOCIETIES, type Society } from '@/data/societies';
+import { useSocietyData } from '@/context/society-data-context';
+import { type Society } from '@/data/societies';
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'];
 
 export default function ClubsScreen() {
+  const { societies } = useSocietyData();
   const [selectedCampus, setSelectedCampus] = useState<string>('All');
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const visibleSocieties = useMemo(() => {
     if (selectedCampus === 'All') {
-      return SOCIETIES;
-    }
-    return SOCIETIES.filter((s: Society) => s.campus === selectedCampus);
-  }, [selectedCampus]);
+      return societies;}
+    return societies.filter((s: Society) => s.campus === selectedCampus);
+  }, [selectedCampus, societies]); // Add societies to the dependency array to ensure the list updates when society names change
 
   return (
     <View style={styles.screen}>
