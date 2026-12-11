@@ -1,6 +1,7 @@
 // REMOVE: import { SOCIETIES } from '@/data/societies';
 import { useSocietyData } from '@/context/society-data-context';
 
+import { useAuth } from '@/context/auth-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,13 +27,19 @@ type Props = {
 export default function SocietyDetailScreen({ isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getSociety, getEventsForSociety, getAnnouncementsForSociety } = useSocietyData();
+  const { getSociety, getEventsForSociety, getAnnouncementsForSociety, isSocietyArchived, isSocietyClosed } = useSocietyData();
+  const { currentUser } = useAuth();
+
+  // Only students join societies
+  const canJoin = currentUser.role === 'student';
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
   const society = getSociety(id);
 
-  if (!society) {
+  const isHidden = !!society && !isPreview && isSocietyArchived(society.id);
+
+  if (!society || isHidden) {
     return (
       <View style={styles.centered}>
         <Text>Society not found.</Text>
@@ -107,13 +114,32 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
               </Text>
               <Text style={styles.priceSub}>Membership · per year</Text>
             </View>
-            <Pressable
-              disabled={isPreview}
-              style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
-            >
-              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
-            </Pressable>
+
+            {isSocietyClosed(society.id) ? (
+              <View
+                accessible
+                accessibilityRole="button"
+                accessibilityState={{ disabled: true }}
+                style={styles.closedBtn}
+              >
+                <Ionicons name="lock-closed-outline" size={16} color="#475569" />
+                <Text style={styles.closedBtnText}>Not accepting members</Text>
+              </View>
+            ) : (
+              <Pressable
+                disabled={!canJoin}
+                accessibilityState={{ disabled: !canJoin }}
+                style={[styles.joinBtn, !canJoin && styles.joinBtnDisabled]}
+              >
+                <Text style={[styles.joinBtnText, !canJoin && styles.joinBtnTextDisabled]}>Join society</Text>
+              </Pressable>
+            )}
           </View>
+          {isSocietyClosed(society.id) && (
+            <Text style={styles.closedNote}>
+              This society isn&apos;t taking new members right now. Save it to hear when it reopens.
+            </Text>
+          )}
 
           {/* About */}
           <Text style={styles.sectionHeading}>About</Text>
@@ -339,8 +365,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#FDE68A',
   },
   previewBannerText: { fontSize: 12, fontWeight: '700', color: '#92400E' },
-  joinBtnPreview: { backgroundColor: '#CFEFEC' },
-  joinBtnTextPreview: { color: '#0F6E64' },
+  joinBtnDisabled: { backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#CBD5E1' },
+  joinBtnTextDisabled: { color: '#64748B' },
 
   sectionRow: {
     flexDirection: 'row',
@@ -350,5 +376,19 @@ const styles = StyleSheet.create({
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   seeAllText: { fontSize: 13, fontWeight: '600', color: '#0F766E' },
   announcementList: { gap: 10, marginBottom: 16 },
+
+  closedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F1F5F9',
+  },
+  closedBtnText: { fontSize: 13, fontWeight: '700', color: '#475569' },
+  closedNote: { fontSize: 13, lineHeight: 18, color: '#475569', marginTop: -8, marginBottom: 20 },
 
 });

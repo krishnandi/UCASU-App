@@ -13,10 +13,11 @@ export default function AnnouncementListScreen() {
     const router = useRouter();
     const { societyId } = useLocalSearchParams<{ societyId: string }>();
     const { currentUser } = useAuth();
-    const { getSociety, getAnnouncementsForSociety, deleteAnnouncement } = useSocietyData();
+    const { getSociety, getAnnouncementsForSociety, deleteAnnouncement, isSocietyArchived } = useSocietyData();
 
     const society = getSociety(societyId);
-    if (!society) {
+    // Students can't open an archived society's posts. Its president still can, from the dashboard.
+    if (!society || (currentUser.role === 'student' && isSocietyArchived(society.id))) {
         return (
             <View style={styles.centered}>
                 <Text>Society not found.</Text>

@@ -1,7 +1,11 @@
+import { useAuth } from '@/context/auth-context';
+import { isSuEvent, SU_HOST_NAME } from '@/data/su-announcements';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
+    ActivityIndicator,
     Alert,
+    Image,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -16,7 +20,8 @@ import { EventDateTimeField } from '@/components/EventDateTimeField';
 import { useSocietyData } from '@/context/society-data-context';
 import type { CampusEvent } from '@/data/events';
 import { useMySociety } from '@/hooks/use-my-society';
-import { nextFullHour } from '@/utils/formatEventDate';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 const CATEGORIES: CampusEvent['category'][] = ['Social', 'Workshop', 'Showcase'];
 const EVENT_CAMPUSES: CampusEvent['campus'][] = ['Farnham', 'Epsom', 'Canterbury'];
@@ -29,12 +34,22 @@ function isEventCampus(value: string): value is CampusEvent['campus'] {
 
 // New event when there is no eventId in the URL, edit otherwise
 export default function EventFormScreen() {
-    const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+    const { eventId, su } = useLocalSearchParams<{ eventId?: string; su?: string }>();
     const router = useRouter();
+    const { currentUser } = useAuth();
     const { society } = useMySociety();
-    const { getEvent, createEvent, updateEvent, deleteEvent } = useSocietyData();
+    const { getEvent, createEvent, createSuEvent, updateEvent, deleteEvent } = useSocietyData();
 
     const existing = getEvent(eventId);
+
+    // Staff post SU events from the hub (su=1) or edit one that already exists
+    const isSu = currentUser.role === 'staff' && (existing ? isSuEvent(existing) : su === '1');
+
+    const [campus, setCampus] = useState<CampusEvent['campus']>(existing?.campus ?? 'Farnham');
+    const [imageUri, setImageUri] = useState<string | undefined>(existing?.imageUri || undefined);
+    const [isPicking, setIsPicking] = useState(false);
+    const [description, setDescription] = useState(existing?.description ?? '');
+    const [error, setError] =useState<string | null>(null);
 
     const [title, setTitle] = useState(existing?.title ?? '');
     const [venue, setVenue] = useState(existing?.venue ?? '');
@@ -46,20 +61,37 @@ export default function EventFormScreen() {
     const [category, setCategory] = useState<CampusEvent['category']>(
         existing?.category ?? 'Social'
     );
-    const [description, setDescription] = useState(existing?.description ?? '');
-    const [error, setError] = useState<string | null>(null);
+  
 
-    if (!society) return null;
+    if (!isSu && !society) return null;
 
     if (eventId && !existing) {
         return <Text style={styles.message}>Event not found.</Text>;
     }
 
     // Presidents can only edit their own society's events
-    if (existing && existing.societyId !== society.id) {
+    if (!isSu && existing && existing.societyId !== society?.id) {
         return <Text style={styles.message}>You can only edit your own society&apos;s events.
         </Text>;
     }
+
+    const pickImage = async () => {
+            if (isPicking) return; // ignore extra taps while the library is opening
+            setIsPicking(true);
+            try {
+                const result = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images'],
+                    allowsEditing: true,
+                    aspect: [16, 9],
+                    quality: 0.8,
+                });
+                if (!result.canceled) {
+                    setImageUri(result.assets[0].uri);
+                }
+            } finally {
+                setIsPicking(false);
+            }
+        };
 
     const handleSave = () => {
         console.log('save pressed', { title, venue, startsAt, price });
@@ -84,10 +116,14 @@ export default function EventFormScreen() {
         };
 
         if (existing) {
-            updateEvent(existing.id, fields);
-        } else {
+            const patch = { ...fields, imageUri: imageUri ?? '' };
+            updateEvent(existing.id, isSu ? {...patch, campus } : patch);
+        } else if (isSu) {
+            createSuEvent({ ...fields, campus, imageUri });
+        } else if (society) {
             createEvent({
                 ...fields,
+                imageUri,
                 societyId: society.id,
                 campus: isEventCampus(society.campus) ? society.campus : 'Farnham',
             });
@@ -121,7 +157,7 @@ export default function EventFormScreen() {
             style={styles.flex}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-            <Stack.Screen options={{ title: existing ? 'Edit event' : 'New event' }} />
+            <Stack.Screen options={{ title: existing ? 'Edit event' : isSu ? 'New SU event' : 'New event' }} />
 
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
@@ -174,6 +210,67 @@ export default function EventFormScreen() {
                             );
                         })}
                     </View>
+                </View>
+
+                {isSu && (
+                    <View style={styles.field}>
+                        <Text style={styles.label}>Campus · hosted by {SU_HOST_NAME}</Text>
+                        <View style={styles.chipRow}>
+                            {EVENT_CAMPUSES.map((c) => {
+                                const active = c === campus;
+                                return (
+                                    <Pressable
+                                    key={c}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected: active }}
+                                    onPress={() => setCampus(c)}
+                                    style={[styles.chip, active && styles.chipActive]}
+                                    >
+                                        <Text style={[styles.chipText, active && styles.chipTextActive]}>{c}</Text>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                    </View>
+                )}
+
+                                {/* Photo: every event, society or SU */}
+                <View style={styles.field}>
+                    <Text style={styles.label}>Photo (optional)</Text>
+                    {imageUri ? (
+                        <View>
+                            <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="cover" />
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Remove photo"
+                                hitSlop={8}
+                                onPress={() => setImageUri(undefined)}
+                                style={styles.removeBtn}
+                            >
+                                <Ionicons name="close" size={16} color="#FFFFFF" />
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ busy: isPicking, disabled: isPicking }}
+                            disabled={isPicking}
+                            onPress={pickImage}
+                            style={({ pressed }) => [styles.photoBtn, (pressed || isPicking) && styles.photoBtnActive]}
+                        >
+                            {isPicking ? (
+                                <>
+                                    <ActivityIndicator color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Opening photo library…</Text>
+                                </>
+                            ) : (
+                                <>
+                                    <Ionicons name="image-outline" size={20} color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Add a photo</Text>
+                                </>
+                            )}
+                        </Pressable>
+                    )}
                 </View>
 
                 <FormField
@@ -245,5 +342,30 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     deleteText: { fontSize: 15, fontWeight: '700', color: '#DC2626' },
+        photoBtn: {
+        height: 96,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: '#94A3B8',
+        backgroundColor: '#FFFFFF',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+    },
+    photoBtnActive: { backgroundColor: '#F0FDFA', borderColor: '#0D9488' },
+    photoBtnText: { fontSize: 13, fontWeight: '600', color: '#0D9488' },
+    preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: 10, backgroundColor: '#1F2937' },
+    removeBtn: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: 'rgba(15, 23, 42, 0.7)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });
 

@@ -5,9 +5,12 @@ export default function DashboardLayout() {
     const { currentUser } = useAuth();
 
 
-    // Hiding the dashboard tab for users who are not presidents or do not belong to a society. Redirecting them to the profile page instead.
-    if (currentUser.role !== 'president' || !currentUser.societyId) {
-        return <Redirect href="/(tabs)/profile" />;
+    const isPresident = currentUser.role === 'president' && !!currentUser.societyId;
+    const isStaff = currentUser.role === 'staff';
+
+    // If the user is not a president or staff, redirect them to the profile page.
+    if (!isPresident && !isStaff) {
+        return <Redirect href="/profile" />;
     }
 
     return (
@@ -33,6 +36,28 @@ export default function DashboardLayout() {
             />
             <Stack.Screen name="announcements" options={{
                 headerShown: false
+            }}
+            />
+            <Stack.Screen name="societies" options={{
+                title: 'Societies', headerBackTitle: 'Dashboard'
+            }}
+            />
+            <Stack.Screen name="society" options={{
+                headerBackTitle: 'Societies', contentStyle: {
+                    backgroundColor: '#F8FAFC' 
+                }
+            }}
+            />
+            <Stack.Screen name="su-post" options={{
+                title: 'SU posts', headerBackTitle: 'Dashboard'
+            }}
+            />
+            <Stack.Screen name="su-post-new" options={{
+                title: 'New SU post', contentStyle: { backgroundColor: '#F2F2F2' }
+            }}
+            />
+            <Stack.Screen name="su-events" options={{
+                title: 'SU events', headerBackTitle: 'Dashboard'
             }}
             />
         </Stack>

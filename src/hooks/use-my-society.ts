@@ -1,14 +1,18 @@
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
 
+import { useLocalSearchParams } from 'expo-router';
+
 export function useMySociety() {
     const { currentUser } = useAuth();
+    const { societyId: paramId } = useLocalSearchParams<{ societyId?: string }>();
     const { getSociety, getEventsForSociety, getAnnouncementsForSociety } = useSocietyData();
 
 
-    // The society the signed-in user belongs to, and its associated events. 
-    // If the user doesn't belong to a society, society will be undefined and events will be an empty array.
-    const society = getSociety(currentUser.societyId) ;
+    // Presidents manage their own society, staff manage whichever society
+
+const id = currentUser.role === 'staff' ? paramId : currentUser.societyId; 
+    const society = getSociety(id) ;
     const events = society ? getEventsForSociety(society.id) : [];
     const announcements = society ? getAnnouncementsForSociety(society.id) : [];
 

@@ -20,15 +20,15 @@ import {
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
 
-type Announcement = {
-  id: string;
-  tag: 'Societies' | 'Campus' | 'Elections' | 'Support';
-  title: string;
-  summary: string;
-  date: string;
-  campus: 'All Campuses' | 'Farnham' | 'Epsom' | 'Canterbury';
-  url?: string;
-};
+// type Announcement = {
+//   id: string;
+//   tag: 'Societies' | 'Campus' | 'Elections' | 'Support';
+//   title: string;
+//   summary: string;
+//   date: string;
+//   campus: 'All Campuses' | 'Farnham' | 'Epsom' | 'Canterbury';
+//   url?: string;
+// };
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'] as const;
 
@@ -38,56 +38,9 @@ const ROLE_LABELS = {
   staff: 'UCA Staff',
 } as const;
 
-const ANNOUNCEMENTS: Announcement[] = [
-  {
-    id: '1',
-    tag: 'Societies',
-    title: 'Society Registrations & Committee Sign-Ups Open',
-    summary:
-      'Browse active creative societies or register your committee details for the term via the Societies tab.',
-    date: 'Today',
-    campus: 'All Campuses',
-    url: 'https://www.ucasu.com',
-  },
-  {
-    id: '2',
-    tag: 'Campus',
-    title: 'Farnham Studio & SU Hub Evening Session',
-    summary:
-      'Drop by for cross-course meetups, project showcases, and student union updates.',
-    date: 'Yesterday',
-    campus: 'Farnham',
-  },
-  {
-    id: '3',
-    tag: 'Elections',
-    title: 'Student Representation & Officer Updates',
-    summary:
-      'See how student representatives advocate for studio access, events, and campus support.',
-    date: '2 days ago',
-    campus: 'All Campuses',
-    url: 'https://www.ucasu.com',
-  },
-  {
-    id: '4',
-    tag: 'Support',
-    title: 'SU Advice & Student Support Drop-In',
-    summary:
-      'Confidential guidance on academic appeals, wellbeing resources, and student life.',
-    date: 'This week',
-    campus: 'All Campuses',
-  },
-  {
-    id: '5',
-    tag: 'Campus',
-    title: 'Course Changes',
-    summary:
-      'New course modules and changes to take place.',
-    date: 'This week',
-    campus: 'Canterbury',
-    url: 'https://www.ucasu.com',
-  },
-];
+// const ANNOUNCEMENTS: Announcement[] = [
+  
+// ];
 
 export default function HomeScreen() {
   const { currentUser } = useAuth();
@@ -95,7 +48,7 @@ export default function HomeScreen() {
 
   const firstName = currentUser.name.split(' ')[0];
 
-  const { announcements: societyPosts, getSociety } = useSocietyData();
+  const { announcements: societyPosts, getSociety, suAnnouncements } = useSocietyData();
 
   const visibleSocietyPosts = societyPosts.filter((post) => 
     selectedCampus === 'All' || getSociety(post.societyId)?.campus === selectedCampus
@@ -103,12 +56,12 @@ export default function HomeScreen() {
 
   const visibleAnnouncements = useMemo(() => {
     if (selectedCampus === 'All') {
-      return ANNOUNCEMENTS;
+      return suAnnouncements;
     }
-    return ANNOUNCEMENTS.filter(
+    return suAnnouncements.filter(
       (item) => item.campus === 'All Campuses' || item.campus === selectedCampus
     );
-  }, [selectedCampus]);
+  }, [selectedCampus, suAnnouncements]);
 
   const handleOpenLink = async (url?: string) => {
     if (url) {
@@ -225,7 +178,7 @@ export default function HomeScreen() {
               <View style={styles.cardTop}>
                 <Text style={styles.tag}>{item.tag}</Text>
                 <Text style={styles.meta}>
-                  {item.campus} • {item.date}
+                  {item.campus} • {item.date ?? formatPostedAt(item.createdAt ?? '')}
                 </Text>
               </View>
               <Text style={styles.cardTitle}>{item.title}</Text>

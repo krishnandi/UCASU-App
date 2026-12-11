@@ -80,6 +80,7 @@ const styles = StyleSheet.create({
   listContent: {
     padding: 10,
     paddingTop: 70,
+    paddingBottom: 120,
     backgroundColor: '#ffffff',
   },
   header: {

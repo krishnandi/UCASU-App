@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StaffHubScreen } from '@/components/staff/staff-hub';
+import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
 import { useMySociety } from '@/hooks/use-my-society';
 
@@ -14,8 +16,13 @@ import { formatEventDate } from '@/utils/formatEventDate';
 
 
 
+// Choose the dashboard by role before rendering, so each screen runs its own hooks
+export default function DashboardRoute() {
+    const { currentUser } = useAuth();
+    return currentUser.role === 'staff' ? <StaffHubScreen /> : <DashboardScreen />;
+}
 
-export default function DashboardScreen() {
+function DashboardScreen() {
     const router = useRouter();
     const { society, events, announcements } = useMySociety();
 
