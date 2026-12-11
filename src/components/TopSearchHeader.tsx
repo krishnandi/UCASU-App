@@ -9,6 +9,8 @@ import {
   View,
 } from 'react-native';
 
+import { GlobalSearch } from '@/components/GlobalSearch';
+
 type TopSearchHeaderProps = {
   title: string;
   eyebrow?: string;
@@ -48,14 +50,17 @@ export function TopSearchHeader({
           </Text>
         </View>
 
-        <Pressable
-          onPress={handleToggle}
-          hitSlop={10}
-          accessibilityLabel={expanded ? 'Close search' : 'Open search'}
-          style={({ pressed }) => [styles.searchIconBtn, pressed && styles.pressed]}
-        >
-          <Ionicons name={expanded ? 'close' : 'search'} size={20} color="#3D3D3D" />
-        </Pressable>
+        <View style={styles.actions}>
+          <GlobalSearch />
+          <Pressable
+            onPress={handleToggle}
+            hitSlop={10}
+            accessibilityLabel={expanded ? 'Close filter' : 'Filter this page'}
+            style={({ pressed }) => [styles.searchIconBtn, pressed && styles.pressed]}
+          >
+            <Ionicons name={expanded ? 'close' : 'options-outline'} size={20} color="#3D3D3D" />
+          </Pressable>
+        </View>
       </View>
 
       {expanded ? (
@@ -91,6 +96,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   titleBlock: { flex: 1 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   eyebrow: {
     fontSize: 11,
     fontWeight: '800',

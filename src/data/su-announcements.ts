@@ -8,16 +8,17 @@ export type SuCampus = (typeof SU_CAMPUSES)[number];
 export type SuAnnouncement = {
     id: string;
     tag: SuTag;
+    campus: SuCampus;
     title: string;
     summary: string;
-    campus: SuCampus;
     url?: string;
-    date?: string; // fixed format for display, e.g. "Today", "Yesterday", "Nov 23"
-    createdAt?: string; // ISO 8601 format, e.g. "2023-11-23T15:30:00Z"
+    imageUri?: string;
+    date: string;
+    createdAt?: string;
 };
 
 export const SU_ANNOUNCEMENTS: SuAnnouncement[] = [
-    {
+  {
     id: '1',
     tag: 'Societies',
     title: 'Society Registrations & Committee Sign-Ups Open',
@@ -71,6 +72,6 @@ export const SU_HOST_NAME = "UCA Students' Union";
 
 // SU events have no society and the SU as host
 // evt-2 also has no society, but it's hosted by Print & Editorial, so it isn't one
-export function isSuEvent(event: { societyId?: string; hostName: string}) {
+export function isSuEvent(event: { societyId?: string; hostName: string }) {
     return !event.societyId && event.hostName === SU_HOST_NAME;
 }

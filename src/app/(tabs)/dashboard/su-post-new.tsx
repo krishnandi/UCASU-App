@@ -1,6 +1,18 @@
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+    ActivityIndicator,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 
 import { FormField } from '@/components/dashboard/form-field';
 import { useSocietyData } from '@/context/society-data-context';
@@ -41,7 +53,27 @@ export default function NewSuPostScreen() {
     const [title, setTitle] = useState('');
     const [summary, setSummary] = useState('');
     const [url, setUrl] = useState('');
+    const [imageUri, setImageUri] = useState<string | undefined>(undefined);
+    const [isPicking, setIsPicking] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const pickImage = async () => {
+        if (isPicking) return;
+        setIsPicking(true);
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                aspect: [16, 9],
+                quality: 0.8,
+            });
+            if (!result.canceled) {
+                setImageUri(result.assets[0].uri);
+            }
+        } finally {
+            setIsPicking(false);
+        }
+    };
 
     const handlePost = () => {
         if (!title.trim() || !summary.trim()) {
@@ -61,6 +93,7 @@ export default function NewSuPostScreen() {
             title: title.trim(),
             summary: summary.trim(),
             url: link || undefined,
+            imageUri,
         });
         router.back();
     };
@@ -92,6 +125,48 @@ export default function NewSuPostScreen() {
 
                 <FormField label="Title" value={title} onChangeText={setTitle} placeholder="Winter Social tickets on sale" />
                 <FormField label="Message" value={summary} onChangeText={setSummary} multiline />
+
+                <View style={styles.field}>
+                    <Text style={styles.label}>Photo (optional)</Text>
+                    {imageUri ? (
+                        <View>
+                            <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="cover" />
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Remove photo"
+                                hitSlop={8}
+                                onPress={() => setImageUri(undefined)}
+                                style={styles.removeBtn}
+                            >
+                                <Ionicons name="close" size={16} color="#FFFFFF" />
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ busy: isPicking, disabled: isPicking }}
+                            disabled={isPicking}
+                            onPress={pickImage}
+                            style={({ pressed }) => [
+                                styles.photoBtn,
+                                (pressed || isPicking) && styles.photoBtnActive,
+                            ]}
+                        >
+                            {isPicking ? (
+                                <>
+                                    <ActivityIndicator color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Opening photo library…</Text>
+                                </>
+                            ) : (
+                                <>
+                                    <Ionicons name="image-outline" size={20} color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Add a photo</Text>
+                                </>
+                            )}
+                        </Pressable>
+                    )}
+                </View>
+
                 <FormField
                     label="Link (optional)"
                     value={url}
@@ -134,6 +209,17 @@ const styles = StyleSheet.create({
     chipActive: { backgroundColor: '#0F172A', borderColor: '#0F172A' },
     chipText: { fontSize: 13, fontWeight: '600', color: '#475569' },
     chipTextActive: { color: '#FFFFFF' },
+    photoBtn: {
+        height: 96, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed',
+        borderColor: '#94A3B8', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', gap: 4,
+    },
+    photoBtnActive: { backgroundColor: '#F0FDFA', borderColor: '#0D9488' },
+    photoBtnText: { fontSize: 13, fontWeight: '600', color: '#0D9488' },
+    preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: 10, backgroundColor: '#1F2937' },
+    removeBtn: {
+        position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14,
+        backgroundColor: 'rgba(15, 23, 42, 0.7)', alignItems: 'center', justifyContent: 'center',
+    },
     error: { fontSize: 13, color: '#DC2626' },
     saveBtn: { marginTop: 4, height: 48, borderRadius: 10, backgroundColor: '#0D9488', alignItems: 'center', justifyContent: 'center' },
     saveText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },

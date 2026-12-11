@@ -16,19 +16,10 @@ import {
   AnnouncementCard,
   formatPostedAt,
 } from '@/components/dashboard/announement-card';
+import { GlobalSearch } from '@/components/GlobalSearch';
 
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
-
-// type Announcement = {
-//   id: string;
-//   tag: 'Societies' | 'Campus' | 'Elections' | 'Support';
-//   title: string;
-//   summary: string;
-//   date: string;
-//   campus: 'All Campuses' | 'Farnham' | 'Epsom' | 'Canterbury';
-//   url?: string;
-// };
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'] as const;
 
@@ -38,10 +29,6 @@ const ROLE_LABELS = {
   staff: 'UCA Staff',
 } as const;
 
-// const ANNOUNCEMENTS: Announcement[] = [
-  
-// ];
-
 export default function HomeScreen() {
   const { currentUser } = useAuth();
   const [selectedCampus, setSelectedCampus] = useState<(typeof CAMPUSES)[number]>('All');
@@ -50,9 +37,9 @@ export default function HomeScreen() {
 
   const { announcements: societyPosts, getSociety, suAnnouncements } = useSocietyData();
 
-  const visibleSocietyPosts = societyPosts.filter((post) => 
-    selectedCampus === 'All' || getSociety(post.societyId)?.campus === selectedCampus
-  ).slice(0, 3);
+  const visibleSocietyPosts = societyPosts
+    .filter((post) => selectedCampus === 'All' || getSociety(post.societyId)?.campus === selectedCampus)
+    .slice(0, 3);
 
   const visibleAnnouncements = useMemo(() => {
     if (selectedCampus === 'All') {
@@ -81,8 +68,11 @@ export default function HomeScreen() {
             <Text style={styles.eyebrow}>UCA STUDENTS&apos; UNION</Text>
             <Text style={styles.title}>Hi, {firstName}</Text>
           </View>
-          <View style={styles.rolePill}>
-            <Text style={styles.rolePillText}>{ROLE_LABELS[currentUser.role]}</Text>
+          <View style={styles.headerRight}>
+            <View style={styles.rolePill}>
+              <Text style={styles.rolePillText}>{ROLE_LABELS[currentUser.role]}</Text>
+            </View>
+            <GlobalSearch suAnnouncements={suAnnouncements} />
           </View>
         </View>
 
@@ -135,7 +125,7 @@ export default function HomeScreen() {
         </ScrollView>
 
         <View style={styles.cardList}>
-                    {/* Society posts first, newest first */}
+          {/* Society posts first, newest first */}
           {visibleSocietyPosts.map((post) => {
             const society = getSociety(post.societyId);
             if (!society) return null;
@@ -181,6 +171,13 @@ export default function HomeScreen() {
                   {item.campus} • {item.date ?? formatPostedAt(item.createdAt ?? '')}
                 </Text>
               </View>
+              {item.imageUri ? (
+                <Image
+                  source={{ uri: item.imageUri }}
+                  style={styles.cardImage}
+                  resizeMode="cover"
+                />
+              ) : null}
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardSummary}>{item.summary}</Text>
               {item.url && (
@@ -215,6 +212,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   eyebrow: {
     fontSize: 11,
@@ -335,6 +337,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 6,
   },
+  cardImage: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 10,
+    marginBottom: 10,
+    backgroundColor: '#F1F5F9',
+  },
   tag: {
     fontSize: 11,
     fontWeight: '700',
@@ -373,7 +382,7 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
   },
-    societyFooter: {
+  societyFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

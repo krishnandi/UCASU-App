@@ -11,6 +11,7 @@ import { SocietyDataProvider, useSocietyData } from '@/context/society-data-cont
 
 SplashScreen.preventAutoHideAsync();
 
+
 function RootNavigator() {
   const { isReady } = useSocietyData();
   

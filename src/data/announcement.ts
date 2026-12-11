@@ -10,6 +10,6 @@ export type SocietyAnnouncement = {
     tag: AnnouncementTag;
     title: string;
     message: string;
-    imageUri?: string; // not typo - URI = Uniform Resource Identifier
+    imageUri?: string;
     createdAt: string;
 }

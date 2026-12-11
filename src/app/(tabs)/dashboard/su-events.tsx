@@ -5,6 +5,18 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import { useSocietyData } from '@/context/society-data-context';
 import { isSuEvent } from '@/data/su-announcements';
 
+function formatEventDate(startsAt: string): string {
+    const date = new Date(startsAt);
+    if (Number.isNaN(date.getTime())) return startsAt;
+    return date.toLocaleString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+}
+
 // Events the SU hosts. Tap one to edit or delete it in the shared event form.
 export default function SuEventsScreen() {
     const router = useRouter();
@@ -38,7 +50,9 @@ export default function SuEventsScreen() {
                     <Image source={item.image} resizeMode="cover" style={styles.thumb} />
                     <View style={{ flex: 1 }}>
                         <Text style={styles.title}>{item.title}</Text>
-                        <Text style={styles.meta}>{item.dateLabel} · {item.venue} · {item.campus}</Text>
+                        <Text style={styles.meta}>
+                            {formatEventDate(item.startsAt)} · {item.venue} · {item.campus}
+                        </Text>
                     </View>
                     <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
                 </Pressable>
