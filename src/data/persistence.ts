@@ -9,7 +9,6 @@ import type { SuAnnouncement } from './su-announcements';
 // The key name used to store and retrieve society data from AsyncStorage
 const STORAGE_KEY = 'ucasu:society-data';
 
-
 // Types for storing and patching data
 export type StoredEvent = Omit<CampusEvent, 'image'>;
 export type SocietyPatch = Partial<Pick<Society, 'name' | 'about' | 'price'>>;
@@ -62,5 +61,3 @@ export async function savePersistedData(data: PersistedData): Promise<void> {
         console.warn('Failed to save society data:', error);
     }
 }
-
-

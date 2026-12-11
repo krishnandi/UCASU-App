@@ -11,6 +11,7 @@ export type CampusEvent = {
   price: number;
   category: 'Social' | 'Workshop' | 'Showcase';
   image: ImageSourcePropType;
+  imageUri?: string;
   description: string;
 };
 

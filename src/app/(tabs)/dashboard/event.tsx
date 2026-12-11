@@ -31,6 +31,12 @@ function isEventCampus(value: string): value is CampusEvent['campus'] {
     return (EVENT_CAMPUSES as string[]).includes(value);
 }
 
+function nextFullHour(from: Date = new Date()): Date {
+    const next = new Date(from);
+    next.setMinutes(0, 0, 0);
+    next.setHours(next.getHours() + 1);
+    return next;
+}
 
 // New event when there is no eventId in the URL, edit otherwise
 export default function EventFormScreen() {
