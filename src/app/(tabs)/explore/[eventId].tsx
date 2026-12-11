@@ -12,6 +12,7 @@ import {
 
 // REMOVE: import { CAMPUS_EVENTS } from '@/data/events';
 
+import { useMember } from '@/context/member-context';
 import { useSocietyData } from '@/context/society-data-context';
 import { formatEventDate } from '@/utils/formatEventDate';
 
@@ -19,7 +20,7 @@ export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const router = useRouter();
   const { events } = useSocietyData();
-  const [saved, setSaved] = useState(false);
+  const { isSaved, toggleSaved } = useMember();
   const [rsvped, setRsvped] = useState(false);
 
   // Search the student list, so events of archived societies show as "not found"
@@ -54,9 +55,9 @@ export default function EventDetailScreen() {
             <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore'))} style={styles.circleBtn}>
               <Ionicons name="chevron-back" size={20} color="#111" />
             </Pressable>
-            <Pressable onPress={() => setSaved((prev) => !prev)} style={styles.circleBtn}>
+            <Pressable onPress={() => toggleSaved(event.id)} style={styles.circleBtn}>
               <Ionicons
-                name={saved ? 'bookmark' : 'bookmark-outline'}
+                name={isSaved(event.id) ? 'bookmark' : 'bookmark-outline'}
                 size={20}
                 color="#26B5A8"
               />

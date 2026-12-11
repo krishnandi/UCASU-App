@@ -1,0 +1,270 @@
+diff --git a/src/app/(tabs)/clubs/society/[id].tsx b/src/app/(tabs)/clubs/society/[id].tsx
+index 6ba4109..e9ea44b 100644
+--- a/src/app/(tabs)/clubs/society/[id].tsx
++++ b/src/app/(tabs)/clubs/society/[id].tsx
+@@ -1,3 +1,4 @@
++import { useMember } from '@/context/member-context';
+ import { useSocietyData } from '@/context/society-data-context';
+ 
+ import { Ionicons } from '@expo/vector-icons';
+@@ -25,7 +26,8 @@ type Props = {
+ export default function SocietyDetailScreen({ isPreview = false }: Props) {
+   const { id } = useLocalSearchParams<{ id: string }>();
+   const router = useRouter();
+-  const { getSociety, getEventsForSociety, getAnnouncementsForSociety } = useSocietyData();
++  const { getSociety, getEventsForSociety, getAnnouncementsForSociety, getSocietyStatus } = useSocietyData();
++  const { isJoined, toggleJoin } = useMember();
+   const [saved, setSaved] = useState(false);
+   const [reminders, setReminders] = useState(true);
+ 
+@@ -40,6 +42,19 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
+   }
+ 
+   const events = getEventsForSociety(society.id);
++
++  // Join button: members can always leave, but only open societies take new members
++  const joined = isJoined(society.id);
++  const status = getSocietyStatus(society.id);
++  const canJoin = joined || status === 'active';
++  const joinDisabled = isPreview || !canJoin;
++  const joinLabel = joined
++    ? 'Joined'
++    : status === 'archived'
++      ? 'Archived'
++      : status === 'closed'
++        ? 'Not taking members'
++        : 'Join society';
+   const announcements = getAnnouncementsForSociety(society.id);
+ 
+   return (
+@@ -113,10 +128,26 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
+               <Text style={styles.priceSub}>Membership · per year</Text>
+             </View>
+             <Pressable
+-              disabled={isPreview}
+-              style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
++              accessibilityRole="button"
++              accessibilityState={{ selected: joined, disabled: joinDisabled }}
++              disabled={joinDisabled}
++              onPress={() => toggleJoin(society.id)}
++              style={[
++                styles.joinBtn,
++                joined && styles.joinBtnJoined,
++                (isPreview || (!joined && !canJoin)) && styles.joinBtnPreview,
++              ]}
+             >
+-              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
++              <Text
++                style={[
++                  styles.joinBtnText,
++                  joined && styles.joinBtnTextJoined,
++                  (isPreview || (!joined && !canJoin)) && styles.joinBtnTextPreview,
++                ]}
++              >
++                {joined ? '✓ ' : ''}
++                {joinLabel}
++              </Text>
+             </Pressable>
+           </View>
+ 
+@@ -295,6 +326,9 @@ const styles = StyleSheet.create({
+     borderRadius: 22,
+   },
+   joinBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
++  // Joined: outlined so it reads as done, tap again to leave
++  joinBtnJoined: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#26B5A8' },
++  joinBtnTextJoined: { color: '#0F6E64' },
+   sectionHeading: {
+     fontSize: 16,
+     fontWeight: '700',
+diff --git a/src/app/(tabs)/explore/[eventId].tsx b/src/app/(tabs)/explore/[eventId].tsx
+index 2ad9b7a..0fce5bb 100644
+--- a/src/app/(tabs)/explore/[eventId].tsx
++++ b/src/app/(tabs)/explore/[eventId].tsx
+@@ -12,6 +12,7 @@ import {
+ 
+ // REMOVE: import { CAMPUS_EVENTS } from '@/data/events';
+ 
++import { useMember } from '@/context/member-context';
+ import { useSocietyData } from '@/context/society-data-context';
+ import { formatEventDate } from '@/utils/formatEventDate';
+ 
+@@ -19,7 +20,7 @@ export default function EventDetailScreen() {
+   const { eventId } = useLocalSearchParams<{ eventId: string }>();
+   const router = useRouter();
+   const { events } = useSocietyData();
+-  const [saved, setSaved] = useState(false);
++  const { isSaved, toggleSaved } = useMember();
+   const [rsvped, setRsvped] = useState(false);
+ 
+   // Search the student list, so events of archived societies show as "not found"
+@@ -54,9 +55,9 @@ export default function EventDetailScreen() {
+             <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore'))} style={styles.circleBtn}>
+               <Ionicons name="chevron-back" size={20} color="#111" />
+             </Pressable>
+-            <Pressable onPress={() => setSaved((prev) => !prev)} style={styles.circleBtn}>
++            <Pressable onPress={() => toggleSaved(event.id)} style={styles.circleBtn}>
+               <Ionicons
+-                name={saved ? 'bookmark' : 'bookmark-outline'}
++                name={isSaved(event.id) ? 'bookmark' : 'bookmark-outline'}
+                 size={20}
+                 color="#26B5A8"
+               />
+diff --git a/src/app/(tabs)/explore/index.tsx b/src/app/(tabs)/explore/index.tsx
+index 710b11f..8d9425a 100644
+--- a/src/app/(tabs)/explore/index.tsx
++++ b/src/app/(tabs)/explore/index.tsx
+@@ -14,6 +14,7 @@ import {
+ 
+ import { TopSearchHeader } from '@/components/TopSearchHeader';
+ // REMOVE: import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
++import { useMember } from '@/context/member-context';
+ import { useSocietyData } from '@/context/society-data-context';
+ import { type CampusEvent } from '@/data/events';
+ import { formatEventDate } from '@/utils/formatEventDate';
+@@ -25,7 +26,8 @@ export default function EventsScreen() {
+   const { events } = useSocietyData();
+   const [selectedCampus, setSelectedCampus] = useState<(typeof CAMPUSES)[number]>('All');
+   const [searchQuery, setSearchQuery] = useState('');
+-  const [savedIds, setSavedIds] = useState<string[]>([]);
++  // Saved events live in member-context so every screen sees the same list
++  const { isSaved: isEventSaved, toggleSaved } = useMember();
+ 
+   const filteredEvents = useMemo(() => {
+     const q = searchQuery.trim().toLowerCase();
+@@ -40,14 +42,8 @@ export default function EventsScreen() {
+     });
+   }, [selectedCampus, searchQuery, events]);
+ 
+-  const toggleSaved = (id: string) => {
+-    setSavedIds((prev) =>
+-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+-    );
+-  };
+-
+   const renderEvent = ({ item }: { item: CampusEvent }) => {
+-    const isSaved = savedIds.includes(item.id);
++    const isSaved = isEventSaved(item.id);
+     return (
+       <Pressable
+         onPress={() => router.push(`/(tabs)/explore/${item.id}`)}
+diff --git a/src/app/_layout.tsx b/src/app/_layout.tsx
+index b4ba0dc..9e54037 100644
+--- a/src/app/_layout.tsx
++++ b/src/app/_layout.tsx
+@@ -7,6 +7,7 @@ import { useEffect } from 'react';
+ import { AnimatedSplashOverlay } from '@/components/animated-icon';
+ import { AppAlertHost } from '@/components/app-alert';
+ import { AuthProvider } from '@/context/auth-context';
++import { MemberProvider } from '@/context/member-context';
+ import { SocietyDataProvider, useSocietyData } from '@/context/society-data-context';
+ 
+ 
+@@ -40,12 +41,15 @@ export default function RootLayout() {
+         <RootNavigator />
+       </ThemeProvider> */}
+       <SocietyDataProvider>
+-        <ThemeProvider value={DefaultTheme}>
+-          <AnimatedSplashOverlay />
+-          <RootNavigator />
+-          {/* Shows confirm popups on web, see components/app-alert.tsx */}
+-          <AppAlertHost />
+-        </ThemeProvider>
++        {/* Joined societies and saved events for the signed-in user */}
++        <MemberProvider>
++          <ThemeProvider value={DefaultTheme}>
++            <AnimatedSplashOverlay />
++            <RootNavigator />
++            {/* Shows confirm popups on web, see components/app-alert.tsx */}
++            <AppAlertHost />
++          </ThemeProvider>
++        </MemberProvider>
+       </SocietyDataProvider>
+     </AuthProvider>
+   );
+diff --git a/src/context/member-context.tsx b/src/context/member-context.tsx
+new file mode 100644
+index 0000000..4228833
+--- /dev/null
++++ b/src/context/member-context.tsx
+@@ -0,0 +1,80 @@
++import AsyncStorage from '@react-native-async-storage/async-storage';
++import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
++
++import { useAuth } from '@/context/auth-context';
++
++// What one user has done in the app: societies they joined and events they saved.
++// Kept separately from society data, because every user has their own list.
++type MemberData = {
++  joinedSocietyIds: string[];
++  savedEventIds: string[];
++};
++
++const EMPTY: MemberData = { joinedSocietyIds: [], savedEventIds: [] };
++
++type MemberContextValue = MemberData & {
++  isJoined: (societyId: string) => boolean;
++  toggleJoin: (societyId: string) => void;
++  isSaved: (eventId: string) => boolean;
++  toggleSaved: (eventId: string) => void;
++};
++
++const MemberContext = createContext<MemberContextValue | null>(null);
++
++// Adds the id if it is missing, removes it if it is already there
++const toggle = (list: string[], id: string) =>
++  list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
++
++export function MemberProvider({ children }: { children: ReactNode }) {
++  const { currentUser } = useAuth();
++  // One key per user, so the demo student and president keep separate lists
++  const storageKey = `ucasu:member:${currentUser.id}`;
++  const [data, setData] = useState<MemberData>(EMPTY);
++
++  // Load this user's list when the app starts and whenever the user changes
++  useEffect(() => {
++    let cancelled = false;
++    setData(EMPTY);
++    AsyncStorage.getItem(storageKey)
++      .then((raw) => {
++        if (!cancelled) setData(raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY);
++      })
++      .catch((error) => console.warn('Failed to load member data:', error));
++    return () => {
++      cancelled = true;
++    };
++  }, [storageKey]);
++
++  // Update the screen straight away, then save to the phone
++  const update = (change: (prev: MemberData) => MemberData) => {
++    setData((prev) => {
++      const next = change(prev);
++      AsyncStorage.setItem(storageKey, JSON.stringify(next)).catch((error) =>
++        console.warn('Failed to save member data:', error)
++      );
++      return next;
++    });
++  };
++
++  return (
++    <MemberContext.Provider
++      value={{
++        ...data,
++        isJoined: (id) => data.joinedSocietyIds.includes(id),
++        toggleJoin: (id) =>
++          update((prev) => ({ ...prev, joinedSocietyIds: toggle(prev.joinedSocietyIds, id) })),
++        isSaved: (id) => data.savedEventIds.includes(id),
++        toggleSaved: (id) =>
++          update((prev) => ({ ...prev, savedEventIds: toggle(prev.savedEventIds, id) })),
++      }}
++    >
++      {children}
++    </MemberContext.Provider>
++  );
++}
++
++export function useMember() {
++  const ctx = useContext(MemberContext);
++  if (!ctx) throw new Error('useMember must be used inside MemberProvider');
++  return ctx;
++}

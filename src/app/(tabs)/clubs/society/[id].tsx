@@ -1,3 +1,4 @@
+import { useMember } from '@/context/member-context';
 import { useSocietyData } from '@/context/society-data-context';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -25,7 +26,8 @@ type Props = {
 export default function SocietyDetailScreen({ isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getSociety, getEventsForSociety, getAnnouncementsForSociety } = useSocietyData();
+  const { getSociety, getEventsForSociety, getAnnouncementsForSociety, getSocietyStatus } = useSocietyData();
+  const { isJoined, toggleJoin } = useMember();
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
@@ -40,6 +42,19 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
   }
 
   const events = getEventsForSociety(society.id);
+
+  // Join button: members can always leave, but only open societies take new members
+  const joined = isJoined(society.id);
+  const status = getSocietyStatus(society.id);
+  const canJoin = joined || status === 'active';
+  const joinDisabled = isPreview || !canJoin;
+  const joinLabel = joined
+    ? 'Joined'
+    : status === 'archived'
+      ? 'Archived'
+      : status === 'closed'
+        ? 'Not taking members'
+        : 'Join society';
   const announcements = getAnnouncementsForSociety(society.id);
 
   return (
@@ -113,10 +128,26 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
               <Text style={styles.priceSub}>Membership · per year</Text>
             </View>
             <Pressable
-              disabled={isPreview}
-              style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: joined, disabled: joinDisabled }}
+              disabled={joinDisabled}
+              onPress={() => toggleJoin(society.id)}
+              style={[
+                styles.joinBtn,
+                joined && styles.joinBtnJoined,
+                (isPreview || (!joined && !canJoin)) && styles.joinBtnPreview,
+              ]}
             >
-              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
+              <Text
+                style={[
+                  styles.joinBtnText,
+                  joined && styles.joinBtnTextJoined,
+                  (isPreview || (!joined && !canJoin)) && styles.joinBtnTextPreview,
+                ]}
+              >
+                {joined ? '✓ ' : ''}
+                {joinLabel}
+              </Text>
             </Pressable>
           </View>
 
@@ -295,6 +326,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   joinBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  // Joined: outlined so it reads as done, tap again to leave
+  joinBtnJoined: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#26B5A8' },
+  joinBtnTextJoined: { color: '#0F6E64' },
   sectionHeading: {
     fontSize: 16,
     fontWeight: '700',

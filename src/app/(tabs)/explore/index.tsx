@@ -14,6 +14,7 @@ import {
 
 import { TopSearchHeader } from '@/components/TopSearchHeader';
 // REMOVE: import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
+import { useMember } from '@/context/member-context';
 import { useSocietyData } from '@/context/society-data-context';
 import { type CampusEvent } from '@/data/events';
 import { formatEventDate } from '@/utils/formatEventDate';
@@ -25,7 +26,8 @@ export default function EventsScreen() {
   const { events } = useSocietyData();
   const [selectedCampus, setSelectedCampus] = useState<(typeof CAMPUSES)[number]>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  // Saved events live in member-context so every screen sees the same list
+  const { isSaved: isEventSaved, toggleSaved } = useMember();
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -40,14 +42,8 @@ export default function EventsScreen() {
     });
   }, [selectedCampus, searchQuery, events]);
 
-  const toggleSaved = (id: string) => {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
   const renderEvent = ({ item }: { item: CampusEvent }) => {
-    const isSaved = savedIds.includes(item.id);
+    const isSaved = isEventSaved(item.id);
     return (
       <Pressable
         onPress={() => router.push(`/(tabs)/explore/${item.id}`)}
