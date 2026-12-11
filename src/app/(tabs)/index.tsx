@@ -138,10 +138,11 @@ export default function HomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   onPress={() =>
-                    router.push({
-                      pathname: '/(tabs)/clubs/society/[id]',
-                      params: { id: society.id },
-                    })
+                    // withAnchor puts the societies list under it, so Back goes to the list
+                    router.push(
+                      { pathname: '/(tabs)/clubs/society/[id]', params: { id: society.id } },
+                      { withAnchor: true },
+                    )
                   }
                   style={({ pressed }) => [styles.societyFooter, pressed && styles.pressed]}
                 >

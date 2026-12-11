@@ -1,23 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import {
-    AnnouncementCard,
-    confirmDeleteAnnouncement,
+    AnnouncementCard, confirmDeleteAnnouncement,
 } from '@/components/dashboard/announement-card';
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
 
+// Every announcement from one society, sorted by most recent first. The society is determined by the societyId in the URL.
 export default function AnnouncementListScreen() {
     const router = useRouter();
-    const { societyId } = useLocalSearchParams<{ societyId?: string }>();
+    const { societyId } = useLocalSearchParams<{ societyId: string }>();
     const { currentUser } = useAuth();
     const { getSociety, getAnnouncementsForSociety, deleteAnnouncement, isSocietyArchived } = useSocietyData();
 
-    const resolvedSocietyId = societyId ?? currentUser.societyId;
-    const society = resolvedSocietyId ? getSociety(resolvedSocietyId) : undefined;
-
+    const society = getSociety(societyId);
+    // Students can't open an archived society's posts. Its president still can, from the dashboard.
     if (!society || (currentUser.role === 'student' && isSocietyArchived(society.id))) {
         return (
             <View style={styles.centered}>
@@ -27,7 +26,8 @@ export default function AnnouncementListScreen() {
     }
 
     const announcements = getAnnouncementsForSociety(society.id);
-    const canDelete =
+    // Staff can manage every society's posts, presidents only their own.
+    const canManage =
         currentUser.role === 'staff' ||
         (currentUser.role === 'president' && currentUser.societyId === society.id);
 
@@ -44,7 +44,11 @@ export default function AnnouncementListScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Back to ${society.name}`}
                     hitSlop={5}
-                    onPress={() => router.back()}
+                    onPress={() =>
+                        router.canGoBack()
+                            ? router.back()
+                            : router.replace({ pathname: '/(tabs)/clubs/society/[id]', params: { id: society.id } })
+                    }
                     style={styles.circleBtn}
                 >
                     <Ionicons name="chevron-back" size={20} color="#111" />
@@ -66,8 +70,16 @@ export default function AnnouncementListScreen() {
                         <AnnouncementCard
                             key={a.id}
                             announcement={a}
+                            onEdit={
+                                canManage
+                                    ? () => router.push({
+                                        pathname: '/(tabs)/clubs/announcement-edit',
+                                        params: { societyId: society.id, announcementId: a.id },
+                                    })
+                                    : undefined
+                            }
                             onDelete={
-                                canDelete
+                                canManage
                                     ? () => confirmDeleteAnnouncement(a.title, () => deleteAnnouncement(a.id))
                                     : undefined
                             }

@@ -4,7 +4,6 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
     ActivityIndicator,
-    Alert,
     Image,
     KeyboardAvoidingView,
     Platform,
@@ -15,13 +14,14 @@ import {
     View,
 } from 'react-native';
 
+import { showAlert } from '@/components/app-alert';
 import { FormField } from '@/components/dashboard/form-field';
 import { EventDateTimeField } from '@/components/EventDateTimeField';
 import { useSocietyData } from '@/context/society-data-context';
+import { pickPhoto } from '@/utils/pick-photo';
 import type { CampusEvent } from '@/data/events';
 import { useMySociety } from '@/hooks/use-my-society';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 
 const CATEGORIES: CampusEvent['category'][] = ['Social', 'Workshop', 'Showcase'];
 const EVENT_CAMPUSES: CampusEvent['campus'][] = ['Farnham', 'Epsom', 'Canterbury'];
@@ -85,15 +85,9 @@ export default function EventFormScreen() {
             if (isPicking) return; // ignore extra taps while the library is opening
             setIsPicking(true);
             try {
-                const result = await ImagePicker.launchImageLibraryAsync({
-                    mediaTypes: ['images'],
-                    allowsEditing: true,
-                    aspect: [16, 9],
-                    quality: 0.8,
-                });
-                if (!result.canceled) {
-                    setImageUri(result.assets[0].uri);
-                }
+                // pickPhoto keeps the image data, so it still shows after a reload
+            const photo = await pickPhoto();
+            if (photo) setImageUri(photo);
             } finally {
                 setIsPicking(false);
             }
@@ -145,13 +139,7 @@ export default function EventFormScreen() {
             deleteEvent(existing.id);
         };
 
-        // Use the brower's confirm for web
-        if (Platform.OS === 'web') { 
-            if (window.confirm(`Delete "${existing.title}"?`)) remove();
-            return;
-        }
-
-        Alert.alert('Delete event?', `"${existing.title}" will be removed for everyone.`,
+        showAlert('Delete event?', `"${existing.title}" will be removed for everyone.`,
             [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Delete', style: 'destructive', onPress: remove },

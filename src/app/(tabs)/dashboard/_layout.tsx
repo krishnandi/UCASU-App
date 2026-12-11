@@ -48,12 +48,16 @@ export default function DashboardLayout() {
                 }
             }}
             />
-            <Stack.Screen name="su-post" options={{
+            <Stack.Screen name="su-posts" options={{
                 title: 'SU posts', headerBackTitle: 'Dashboard'
             }}
             />
             <Stack.Screen name="su-post-new" options={{
                 title: 'New SU post', contentStyle: { backgroundColor: '#F2F2F2' }
+            }}
+            />
+            <Stack.Screen name="president-access" options={{
+                title: 'President access', headerBackTitle: 'Dashboard'
             }}
             />
             <Stack.Screen name="su-events" options={{

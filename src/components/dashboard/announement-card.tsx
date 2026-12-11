@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+
+import { showAlert } from "@/components/app-alert";
 
 import type { AnnouncementTag, SocietyAnnouncement } from "@/data/announcement";
 
@@ -35,11 +37,8 @@ export function formatPostedAt(iso: string): string {
 export function confirmDeleteAnnouncement(title: string, onConfirm: () => void) {
     const message = `${title} will be removed from your society page and Home.`;
 
-    if (Platform.OS === 'web') {
-        if (window.confirm(`Delete announcement?\n\n${message}`)) onConfirm();
-        return;
-    }
-    Alert.alert(
+    // showAlert works on phone and web (window.confirm is blocked in embedded previews)
+    showAlert(
         'Delete announcement?',
         message,
         [
@@ -63,11 +62,12 @@ type Props = {
     // full: photo under the text (students), compact: small thumbnail on the left (dashboard)
     layout?: 'full' | 'compact';
     meta?: string;
+    onEdit?: () => void;
     onDelete?: () => void;
     children?: ReactNode;
 };
 
-export function AnnouncementCard({ announcement, layout = 'full', meta, onDelete, children }: Props) {
+export function AnnouncementCard({ announcement, layout = 'full', meta, onEdit, onDelete, children }: Props) {
     const { tag, title, message, imageUri, createdAt } = announcement;
     const isCompact = layout === 'compact';
 
@@ -82,13 +82,24 @@ export function AnnouncementCard({ announcement, layout = 'full', meta, onDelete
                     <View style={styles.topRow}>
                         <TagChip tag={tag} />
                         <Text style={styles.meta}>{meta ?? formatPostedAt(createdAt)}</Text>
+                        {onEdit && (
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`Edit ${title}`}
+                                hitSlop={10}
+                                onPress={onEdit}
+                                style={styles.editBtn}
+                            >
+                                <Ionicons name="pencil-outline" size={18} color="#0D9488" />
+                            </Pressable>
+                        )}
                         {onDelete && (
                             <Pressable
                                 accessibilityRole="button"
                                 accessibilityLabel={`Delete ${title}`}
                                 hitSlop={10}
                                 onPress={onDelete}
-                                style={styles.deleteBtn}
+                                style={[styles.deleteBtn, onEdit && styles.deleteBtnAfterEdit]}
                             >
                                 <Ionicons name="trash-outline" size={18} color="#B91C1C" />
                             </Pressable>
@@ -129,7 +140,10 @@ const styles = StyleSheet.create({
     chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
     chipText: { fontSize: 11, fontWeight: '700' },
     meta: { fontSize: 12, color: '#64748B' },
+    // The first action button pushes itself to the right edge
+    editBtn: { marginLeft: 'auto', padding: 4 },
     deleteBtn: { marginLeft: 'auto', padding: 4 },
+    deleteBtnAfterEdit: { marginLeft: 0 },
     title: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
     message: { fontSize: 13.5, lineHeight: 19, color: '#475569' },
     thumb: { width: 56, height: 56, borderRadius: 8, backgroundColor: '#1F2937' },

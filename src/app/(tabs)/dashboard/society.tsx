@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
-import { ActionSheetIOS, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { showAlert } from '@/components/app-alert';
+import { useAuth } from '@/context/auth-context';
+import { DEMO_USERS } from '@/data/auth';
 import { AnnouncementCard, confirmDeleteAnnouncement } from '@/components/dashboard/announement-card';
 import { useSocietyData, type SocietyStatus } from '@/context/society-data-context';
 import { useMySociety } from '@/hooks/use-my-society';
@@ -26,6 +29,7 @@ export default function StaffSocietyScreen() {
     const { society, events, announcements } = useMySociety();
     const { getSocietyStatus, deleteAnnouncement, setSocietyClosed, archiveSociety, restoreSociety, deleteSociety } = useSocietyData();
     const [tab, setTab] = useState<Tab>('events');
+    const { presidentSocietyId, setPresidentSocietyId } = useAuth();
 
     if (!society) {
         return (
@@ -45,7 +49,7 @@ export default function StaffSocietyScreen() {
     const isClosed = status === 'closed';
 
     const confirmArchive = () => {
-        Alert.alert(
+        showAlert(
             `Archive ${society.name}?`,
             "Student won't see it, its events or its announcements. You can restore it anytime.",
             [
@@ -59,7 +63,7 @@ export default function StaffSocietyScreen() {
     const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
     const confirmDelete= () => {
-        Alert.alert(
+        showAlert(
             `Delete ${society.name}?`,
             `This permanently removes the society, its ${count(events.length, 'event')} and ${count(announcements.length, 'announcement')} for everyone. This can't be undone.`,
             [
@@ -81,20 +85,33 @@ export default function StaffSocietyScreen() {
         const title = `Staff actions · ${society.name}`;
         const message = 'Students see these changes right away.';
 
+        // Demo: hand this society to the president account
+        const isPresidentsSociety = presidentSocietyId === society.id;
+        const presidentLabel = isPresidentsSociety
+            ? `${DEMO_USERS.president.name} already runs this`
+            : `Make ${DEMO_USERS.president.name} its president`;
+        const makePresident = () => {
+            if (isPresidentsSociety) return;
+            setPresidentSocietyId(society.id);
+            showAlert('President updated', `Log in as Society President to manage ${society.name}.`);
+        };
+
         if (Platform.OS === 'ios') {
             ActionSheetIOS.showActionSheetWithOptions(
-                { title, message, options: [toggleLabel, 'Archive society', 'Cancel'],
-                    cancelButtonIndex: 2 },
+                { title, message, options: [toggleLabel, presidentLabel, 'Archive society', 'Cancel'],
+                    cancelButtonIndex: 3 },
                     (index) => {
                         if (index === 0) toggle();
-                        if (index === 1) confirmArchive();
+                        if (index === 1) makePresident();
+                        if (index === 2) confirmArchive();
                 }
             );
             return;
         }
 
-        Alert.alert(title, message, [
+        showAlert(title, message, [
             { text: toggleLabel, onPress: toggle},
+            { text: presidentLabel, onPress: makePresident },
             {text: 'Archive society', onPress: confirmArchive},
             {text: 'Cancel', style: 'cancel'},
         ]);
@@ -267,6 +284,14 @@ export default function StaffSocietyScreen() {
                                 key={a.id}
                                 announcement={a}
                                 layout="compact"
+                                onEdit={
+                                    isArchived
+                                        ? undefined
+                                        : () => router.push({
+                                            pathname: '/(tabs)/dashboard/announcement-new',
+                                            params: { ...params, announcementId: a.id },
+                                        })
+                                }
                                 onDelete={
                                     isArchived
                                         ? undefined

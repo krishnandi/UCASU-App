@@ -29,7 +29,7 @@ export default function EventDetailScreen() {
     return (
       <View style={styles.centered}>
         <Text style={styles.notFoundText}>Event not found.</Text>
-        <Pressable onPress={() => router.back()} style={styles.fallbackBtn}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore'))} style={styles.fallbackBtn}>
           <Text style={styles.fallbackBtnText}>Go back</Text>
         </Pressable>
       </View>
@@ -51,7 +51,7 @@ export default function EventDetailScreen() {
           <Image source={event.image} style={styles.heroImage} resizeMode="cover" />
 
           <View style={styles.heroControls}>
-            <Pressable onPress={() => router.back()} style={styles.circleBtn}>
+            <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore'))} style={styles.circleBtn}>
               <Ionicons name="chevron-back" size={20} color="#111" />
             </Pressable>
             <Pressable onPress={() => setSaved((prev) => !prev)} style={styles.circleBtn}>

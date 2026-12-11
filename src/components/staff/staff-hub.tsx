@@ -1,4 +1,6 @@
+import { useAuth } from '@/context/auth-context';
 import { useSocietyData, type SocietyStatus } from '@/context/society-data-context';
+import { DEMO_USERS } from '@/data/auth';
 import { isSuEvent } from '@/data/su-announcements';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -9,7 +11,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // What staff see on the Dashboard
 export function StaffHubScreen() {
     const router = useRouter();
-    const { allSocieties, events, suAnnouncements, getSocietyStatus, resetDemoData } = useSocietyData();
+    const { allSocieties, events, suAnnouncements, getSocietyStatus, getSociety, resetDemoData } = useSocietyData();
+    const { presidentSocietyId } = useAuth();
+    const presidentSociety = getSociety(presidentSocietyId);
 
     const countOf = (status: SocietyStatus) =>
         allSocieties.filter((s) => getSocietyStatus(s.id) === status).length;
@@ -106,6 +110,25 @@ export function StaffHubScreen() {
                     </Pressable>
                 </View>
 
+                { /* Demo: which society the president account manages */ }
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`President access, ${presidentSociety?.name ?? 'no society'}`}
+                    onPress={() => router.push('/(tabs)/dashboard/president-access')}
+                    style={({ pressed }) => [styles.accessTile, pressed && styles.pressed]}
+                >
+                    <View style={[styles.iconBubble, { backgroundColor: '#CCFBF1', marginBottom: 0 }]}>
+                        <Ionicons name="key-outline" size={18} color="#0F766E" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.smallTileLabel}>President access</Text>
+                        <Text style={styles.accessName} numberOfLines={1}>
+                            {DEMO_USERS.president.name}: {presidentSociety?.name ?? 'No society'}
+                        </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                </Pressable>
+
                 { /* Quick actions */ }
                 <Text style={styles.sectionTitle}>Quick actions</Text>
                 <View style={styles.quickRow}>
@@ -169,6 +192,12 @@ const styles = StyleSheet.create({
     smallTileLabel: { fontSize: 13, fontWeight: '600', color: '#475569' },
     smallTileCount: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
     smallTileSub: { fontSize: 12, lineHeight: 16, color: '#64748B' },
+
+    accessTile: {
+        flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12,
+        backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 14, padding: 14,
+    },
+    accessName: { fontSize: 15, fontWeight: '700', color: '#0F172A', marginTop: 2 },
 
     resetBtn: { alignSelf: 'center', marginTop: 18, padding: 8 },
     resetText: { fontSize: 12, color: '#64748B', textDecorationLine: 'underline' },

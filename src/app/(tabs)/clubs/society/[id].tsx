@@ -72,7 +72,13 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
 
           {/* Top Floating Controls */}
           <View style={styles.heroControls}>
-            <Pressable onPress={() => router.back()} style={styles.circleBtn}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to societies"
+              // Nothing to go back to (e.g. page refreshed on web): go to the societies list
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/clubs'))}
+              style={styles.circleBtn}
+            >
               <Ionicons name="chevron-back" size={20} color="#111" />
             </Pressable>
             <Pressable

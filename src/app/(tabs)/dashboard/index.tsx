@@ -164,6 +164,12 @@ function DashboardScreen() {
                                     key={a.id}
                                     announcement={a}
                                     layout="compact"
+                                    onEdit={() =>
+                                        router.push({
+                                            pathname: '/(tabs)/dashboard/announcement-new',
+                                            params: { announcementId: a.id },
+                                        })
+                                    }
                                     onDelete={() =>
                                         confirmDeleteAnnouncement(a.title, () => deleteAnnouncement(a.id))
                                     }

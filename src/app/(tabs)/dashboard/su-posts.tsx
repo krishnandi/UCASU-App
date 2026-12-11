@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { showAlert } from '@/components/app-alert';
 
 import { formatPostedAt } from '@/components/dashboard/announement-card';
 import { useSocietyData } from '@/context/society-data-context';
@@ -8,17 +10,13 @@ import { useSocietyData } from '@/context/society-data-context';
 // Ask before removing a post from everyone's Home feed
 function confirmDeleteSuPost(title: string, onConfirm: () => void) {
     const message = `"${title}" will be removed from Home for every student.`;
-    if (Platform.OS === 'web') {
-        if (window.confirm(`Delete SU post?\n\n${message}`)) onConfirm();
-        return;
-    }
-    Alert.alert('Delete SU post?', message, [
+    showAlert('Delete SU post?', message, [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: onConfirm },
     ]);
 }
 
-// Every SU post on Home, newest first. Staff can delete any of them, including the original 5.
+// Every SU post on Home, newest first. Staff can edit or delete any of them, including the original 5.
 export default function SuPostsScreen() {
     const router = useRouter();
     const { suAnnouncements, deleteSuAnnouncement } = useSocietyData();
@@ -53,6 +51,15 @@ export default function SuPostsScreen() {
                         <Text style={styles.title}>{item.title}</Text>
                         <Text style={styles.summary} numberOfLines={2}>{item.summary}</Text>
                     </View>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit SU post: ${item.title}`}
+                        hitSlop={8}
+                        onPress={() => router.push({ pathname: '/(tabs)/dashboard/su-post-new', params: { postId: item.id } })}
+                        style={styles.trash}
+                    >
+                        <Ionicons name="pencil-outline" size={18} color="#0D9488" />
+                    </Pressable>
                     <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Delete SU post: ${item.title}`}

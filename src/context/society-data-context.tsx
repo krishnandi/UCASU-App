@@ -11,6 +11,7 @@ import {
     type PersistedData,
     type SocietyPatch,
     type StoredEvent,
+    type SuAnnouncementPatch,
 } from '@/data/persistence';
 
 import { SOCIETIES, type Society } from '@/data/societies';
@@ -36,6 +37,9 @@ export type NewSuEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId' 
 
 export type NewAnnouncementInput = Omit<SocietyAnnouncement, 'id' | 'createdAt'>;
 
+// What can change on a posted announcement (it stays on the same society)
+export type AnnouncementPatch = Partial<Pick<SocietyAnnouncement, 'tag' | 'title' | 'message' | 'imageUri'>>;
+
 export type NewSuAnnouncementInput = Omit<SuAnnouncement, 'id' | 'createdAt' | 'date'>;
 
 // Context and provider for managing society and event data
@@ -56,6 +60,8 @@ type SocietyDataContextValue = {
     getAnnouncementsForSociety: (societyId: string) => SocietyAnnouncement[];
     createAnnouncement: (input: NewAnnouncementInput) => string;
     deleteAnnouncement: (id: string) => void;
+    getAnnouncement: (id?: string) => SocietyAnnouncement | undefined;
+    updateAnnouncement: (id: string, patch: AnnouncementPatch) => void;
     allSocieties: Society[];
     isSocietyClosed: (id: string) => boolean;
     isSocietyArchived: (id: string) => boolean;
@@ -66,6 +72,8 @@ type SocietyDataContextValue = {
     suAnnouncements: SuAnnouncement[];
     createSuAnnouncement: (input: NewSuAnnouncementInput) => string;
     deleteSuAnnouncement: (id: string) => void;
+    getSuAnnouncement: (id?: string) => SuAnnouncement | undefined;
+    updateSuAnnouncement: (id: string, patch: SuAnnouncementPatch) => void;
     getSocietyStatus: (id: string) => SocietyStatus;
     createSuEvent: (input: NewSuEventInput) => string;
 };
@@ -164,9 +172,10 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         () => [
             ...[...data.suAnnouncements].sort((a, b) => 
             (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
-        ...SU_ANNOUNCEMENTS,
+        // Seed posts get any staff edits applied on top
+        ...SU_ANNOUNCEMENTS.map((a) => ({ ...a, ...data.suAnnouncementPatches[a.id] })),
 ].filter((a) => !data.deletedSuAnnouncementIds.includes(a.id)),
-        [data.suAnnouncements, data.deletedSuAnnouncementIds]
+        [data.suAnnouncements, data.deletedSuAnnouncementIds, data.suAnnouncementPatches]
     );
 
     const createSuAnnouncement = (input: NewSuAnnouncementInput) => {
@@ -175,6 +184,28 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         setData((prev) => ({ ...prev, suAnnouncements: 
             [...prev.suAnnouncements, { ...input, id, createdAt }] }));
             return id;
+    };
+
+    const getSuAnnouncement = (id?: string) => suAnnouncements.find((a) => a.id === id);
+
+    // Posts staff made are edited in place, seed posts are edited through patches
+    const updateSuAnnouncement = (id: string, patch: SuAnnouncementPatch) => {
+        setData((prev) => {
+            const isCreated = prev.suAnnouncements.some((a) => a.id === id);
+            if (isCreated) {
+                return {
+                    ...prev,
+                    suAnnouncements: prev.suAnnouncements.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+                };
+            }
+            return {
+                ...prev,
+                suAnnouncementPatches: {
+                    ...prev.suAnnouncementPatches,
+                    [id]: { ...prev.suAnnouncementPatches[id], ...patch },
+                },
+            };
+        });
     };
 
     const deleteSuAnnouncement = (id: string) => {
@@ -280,6 +311,15 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         return id;
     };
 
+    const getAnnouncement = (id?: string) => data.announcements.find((a) => a.id === id);
+
+    const updateAnnouncement = (id: string, patch: AnnouncementPatch) => {
+        setData((prev) => ({
+            ...prev,
+            announcements: prev.announcements.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+        }));
+    };
+
     const deleteAnnouncement = (id: string) => {
         setData((prev) => ({
             ...prev,
@@ -352,6 +392,8 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 updateEvent,
                 createAnnouncement,
                 deleteAnnouncement,
+                getAnnouncement,
+                updateAnnouncement,
                 resetDemoData,
                 deleteEvent,
                 isSocietyClosed,
@@ -363,6 +405,8 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 suAnnouncements,
                 createSuAnnouncement,
                 deleteSuAnnouncement,
+                getSuAnnouncement,
+                updateSuAnnouncement,
                 getSocietyStatus,
                 createSuEvent,
             }}

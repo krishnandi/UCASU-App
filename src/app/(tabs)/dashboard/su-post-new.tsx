@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
     ActivityIndicator,
@@ -16,6 +15,7 @@ import {
 
 import { FormField } from '@/components/dashboard/form-field';
 import { useSocietyData } from '@/context/society-data-context';
+import { pickPhoto } from '@/utils/pick-photo';
 import { SU_CAMPUSES, SU_HOST_NAME, SU_TAGS, type SuCampus, type SuTag } from '@/data/su-announcements';
 
 // Row of pill buttons where exactly one is selected
@@ -46,14 +46,18 @@ function ChoiceChips<T extends string>({ options, value, onChange }: {
 
 export default function NewSuPostScreen() {
     const router = useRouter();
-    const { createSuAnnouncement } = useSocietyData();
+    const { createSuAnnouncement, getSuAnnouncement, updateSuAnnouncement } = useSocietyData();
 
-    const [tag, setTag] = useState<SuTag>('Societies');
-    const [campus, setCampus] = useState<SuCampus>('All Campuses');
-    const [title, setTitle] = useState('');
-    const [summary, setSummary] = useState('');
-    const [url, setUrl] = useState('');
-    const [imageUri, setImageUri] = useState<string | undefined>(undefined);
+    // Pass postId to edit an existing SU post instead of making a new one
+    const { postId } = useLocalSearchParams<{ postId?: string }>();
+    const existing = getSuAnnouncement(postId);
+
+    const [tag, setTag] = useState<SuTag>(existing?.tag ?? 'Societies');
+    const [campus, setCampus] = useState<SuCampus>(existing?.campus ?? 'All Campuses');
+    const [title, setTitle] = useState(existing?.title ?? '');
+    const [summary, setSummary] = useState(existing?.summary ?? '');
+    const [url, setUrl] = useState(existing?.url ?? '');
+    const [imageUri, setImageUri] = useState<string | undefined>(existing?.imageUri);
     const [isPicking, setIsPicking] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -61,15 +65,9 @@ export default function NewSuPostScreen() {
         if (isPicking) return;
         setIsPicking(true);
         try {
-            const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ['images'],
-                allowsEditing: true,
-                aspect: [16, 9],
-                quality: 0.8,
-            });
-            if (!result.canceled) {
-                setImageUri(result.assets[0].uri);
-            }
+            // pickPhoto keeps the image data, so it still shows after a reload
+            const photo = await pickPhoto();
+            if (photo) setImageUri(photo);
         } finally {
             setIsPicking(false);
         }
@@ -87,6 +85,19 @@ export default function NewSuPostScreen() {
             return;
         }
 
+        if (existing) {
+            updateSuAnnouncement(existing.id, {
+                tag,
+                campus,
+                title: title.trim(),
+                summary: summary.trim(),
+                url: link || undefined,
+                imageUri,
+            });
+            router.back();
+            return;
+        }
+
         createSuAnnouncement({
             tag,
             campus,
@@ -100,6 +111,7 @@ export default function NewSuPostScreen() {
 
     return (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <Stack.Screen options={{ title: existing ? 'Edit SU post' : 'New SU post' }} />
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
                 contentContainerStyle={styles.content}
@@ -181,7 +193,7 @@ export default function NewSuPostScreen() {
                 {error ? <Text style={styles.error}>{error}</Text> : null}
 
                 <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handlePost}>
-                    <Text style={styles.saveText}>Post announcement</Text>
+                    <Text style={styles.saveText}>{existing ? 'Save changes' : 'Post announcement'}</Text>
                 </Pressable>
             </ScrollView>
         </KeyboardAvoidingView>

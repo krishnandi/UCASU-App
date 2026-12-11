@@ -13,6 +13,8 @@ const STORAGE_KEY = 'ucasu:society-data';
 export type StoredEvent = Omit<CampusEvent, 'image'>;
 export type SocietyPatch = Partial<Pick<Society, 'name' | 'about' | 'price'>>;
 export type EventPatch = Partial<Omit<StoredEvent, 'id' | 'societyId'>>;
+// Fields staff can change on an SU post. Seed posts are edited through patches, like events.
+export type SuAnnouncementPatch = Partial<Pick<SuAnnouncement, 'tag' | 'campus' | 'title' | 'summary' | 'url' | 'imageUri'>>;
 
 export type PersistedData = {
     societyPatches: Record<string, SocietyPatch>;
@@ -22,6 +24,7 @@ export type PersistedData = {
     announcements: SocietyAnnouncement[];
     suAnnouncements: SuAnnouncement[]; // posts from the SU
     deletedSuAnnouncementIds: string[]; // seed posts staff removed
+    suAnnouncementPatches: Record<string, SuAnnouncementPatch>; // edits to seed SU posts
     closedSocietyIds: string[]; // not accepting new members
     archivedSocietyIds: string[]; // no longer active, but still viewable
     deletedSocietyIds: string[]; // removed from the app entirely
@@ -36,6 +39,7 @@ export const EMPTY_DATA: PersistedData = {
     announcements: [],
     suAnnouncements: [],
     deletedSuAnnouncementIds: [],
+    suAnnouncementPatches: {},
     closedSocietyIds: [],
     archivedSocietyIds: [],
     deletedSocietyIds: []

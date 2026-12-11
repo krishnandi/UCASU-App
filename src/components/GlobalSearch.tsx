@@ -87,7 +87,9 @@ export function GlobalSearch({ suAnnouncements }: GlobalSearchProps) {
 
   const go = (href: Href) => {
     close();
-    setTimeout(() => router.push(href), 50);
+    // withAnchor keeps the tab's main list under the result, so Back goes to the list
+    // instead of jumping back to wherever search was opened
+    setTimeout(() => router.push(href, { withAnchor: true }), 50);
   };
 
   const index = useMemo<SearchResult[]>(() => {

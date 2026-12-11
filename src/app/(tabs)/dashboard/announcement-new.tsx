@@ -1,25 +1,32 @@
 
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { TAG_STYLES } from '@/components/dashboard/announement-card';
 import { FormField } from '@/components/dashboard/form-field';
 import { useSocietyData } from '@/context/society-data-context';
+import { pickPhoto } from '@/utils/pick-photo';
 import { ANNOUNCEMENT_TAGS, type AnnouncementTag } from '@/data/announcement';
 import { useMySociety } from '@/hooks/use-my-society';
 
+// One screen for both posting and editing. Pass announcementId to edit an existing post.
 export default function NewAnnouncementScreen() {
     const router = useRouter();
-    const { createAnnouncement } = useSocietyData();
+    const { createAnnouncement, getAnnouncement, updateAnnouncement } = useSocietyData();
     const { society } = useMySociety();
+    const { announcementId } = useLocalSearchParams<{ announcementId?: string }>();
 
-    const [title, setTitle] = useState('');
-    const [message, setMessage] = useState('');
-    const [tag, setTag] = useState<AnnouncementTag>('General');
-    const [imageUri, setImageUri] = useState<string | undefined>();
+    // Only edit posts that belong to the society being managed
+    const found = getAnnouncement(announcementId);
+    const existing = found && found.societyId === society?.id ? found : undefined;
+
+    // Start the form with the post's current values when editing
+    const [title, setTitle] = useState(existing?.title ?? '');
+    const [message, setMessage] = useState(existing?.message ?? '');
+    const [tag, setTag] = useState<AnnouncementTag>(existing?.tag ?? 'General');
+    const [imageUri, setImageUri] = useState<string | undefined>(existing?.imageUri);
 
     // True while the photo library is opening or the user is choosing.
     const [isPicking, setIsPicking] = useState(false);
@@ -32,15 +39,9 @@ export default function NewAnnouncementScreen() {
         if (isPicking) return; // ignore extra taps while the library is opening
         setIsPicking(true);
         try {
-            const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ['images'],
-                allowsEditing: true,
-                aspect: [16, 9],
-                quality: 0.8,
-            });
-            if (!result.canceled) {
-                setImageUri(result.assets[0].uri);
-            }
+            // pickPhoto keeps the image data, so it still shows after a reload
+            const photo = await pickPhoto();
+            if (photo) setImageUri(photo);
         } finally {
             setIsPicking(false);
         }
@@ -48,6 +49,16 @@ export default function NewAnnouncementScreen() {
 
     const handlePost = () => {
         if (!canPost) return;
+        if (existing) {
+            updateAnnouncement(existing.id, {
+                tag,
+                title: title.trim(),
+                message: message.trim(),
+                imageUri,
+            });
+            router.back();
+            return;
+        }
         createAnnouncement({
             societyId: society.id,
             tag,
@@ -62,6 +73,7 @@ export default function NewAnnouncementScreen() {
             style={styles.flex}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
+            <Stack.Screen options={{ title: existing ? 'Edit announcement' : 'New announcement', headerShown: true, headerTintColor: '#0D9488' }} />
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
                 contentContainerStyle={styles.content}
@@ -158,7 +170,7 @@ export default function NewAnnouncementScreen() {
                     onPress={handlePost}
                     style={[styles.saveBtn, !canPost && styles.saveBtnDisabled]}
                 >
-                    <Text style={styles.saveText}>Post announcement</Text>
+                    <Text style={styles.saveText}>{existing ? 'Save changes' : 'Post announcement'}</Text>
                 </Pressable>
             </ScrollView>
         </KeyboardAvoidingView>

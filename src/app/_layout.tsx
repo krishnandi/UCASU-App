@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AppAlertHost } from '@/components/app-alert';
 import { AuthProvider } from '@/context/auth-context';
 import { SocietyDataProvider, useSocietyData } from '@/context/society-data-context';
 
@@ -42,6 +43,8 @@ export default function RootLayout() {
         <ThemeProvider value={DefaultTheme}>
           <AnimatedSplashOverlay />
           <RootNavigator />
+          {/* Shows confirm popups on web, see components/app-alert.tsx */}
+          <AppAlertHost />
         </ThemeProvider>
       </SocietyDataProvider>
     </AuthProvider>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/context/auth-context';
+import { useSocietyData } from '@/context/society-data-context';
 import type { UserRole } from '@/data/auth';
 
 const ROLES: { role: UserRole; label: string }[] = [
@@ -12,6 +13,7 @@ const ROLES: { role: UserRole; label: string }[] = [
 
 export default function ProfileScreen() {
   const { currentUser, loginAs } = useAuth();
+  const { getSociety } = useSocietyData();
   const [isSwitching, setIsSwitching] = useState(false);
 
   const handleSelectRole = async (role: UserRole) => {
@@ -33,7 +35,9 @@ export default function ProfileScreen() {
         <Text style={styles.meta}>Role: {currentUser.role}</Text>
         <Text style={styles.meta}>ID: {currentUser.id}</Text>
         {currentUser.societyId && (
-          <Text style={styles.meta}>Society ID: {currentUser.societyId}</Text>
+          <Text style={styles.meta}>
+            Society: {getSociety(currentUser.societyId)?.name ?? currentUser.societyId}
+          </Text>
         )}
       </View>
 
