@@ -1,5 +1,6 @@
 {
   "expo": {
+  
     "name": "ucasu-app",
     "slug": "ucasu-app",
     "version": "1.0.0",
@@ -20,7 +21,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
