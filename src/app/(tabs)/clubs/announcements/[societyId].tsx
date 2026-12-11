@@ -1,22 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
-    AnnouncementCard, confirmDeleteAnnouncement,
+    AnnouncementCard,
+    confirmDeleteAnnouncement,
 } from '@/components/dashboard/announement-card';
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
 
-// Every announcement from one society, sorted by most recent first. The society is determined by the societyId in the URL.
 export default function AnnouncementListScreen() {
     const router = useRouter();
-    const { societyId } = useLocalSearchParams<{ societyId: string }>();
+    const { societyId } = useLocalSearchParams<{ societyId?: string }>();
     const { currentUser } = useAuth();
     const { getSociety, getAnnouncementsForSociety, deleteAnnouncement, isSocietyArchived } = useSocietyData();
 
-    const society = getSociety(societyId);
-    // Students can't open an archived society's posts. Its president still can, from the dashboard.
+    const resolvedSocietyId = societyId ?? currentUser.societyId;
+    const society = resolvedSocietyId ? getSociety(resolvedSocietyId) : undefined;
+
     if (!society || (currentUser.role === 'student' && isSocietyArchived(society.id))) {
         return (
             <View style={styles.centered}>
@@ -26,8 +27,9 @@ export default function AnnouncementListScreen() {
     }
 
     const announcements = getAnnouncementsForSociety(society.id);
-    // Only this society's president can delete announcements.
-    const canDelete = currentUser.role === 'president' && currentUser.societyId === society.id;
+    const canDelete =
+        currentUser.role === 'staff' ||
+        (currentUser.role === 'president' && currentUser.societyId === society.id);
 
     return (
         <View style={styles.screen}>

@@ -2,23 +2,24 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GlobalSearch } from '@/components/GlobalSearch';
 import { SocietyCard } from '@/components/SocietyCard';
-// REMOVE: import { SOCIETIES, type Society } from '@/data/societies';
 import { useSocietyData } from '@/context/society-data-context';
 import { type Society } from '@/data/societies';
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'];
 
 export default function ClubsScreen() {
-  const { societies } = useSocietyData();
+  const { societies, suAnnouncements } = useSocietyData();
   const [selectedCampus, setSelectedCampus] = useState<string>('All');
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const visibleSocieties = useMemo(() => {
     if (selectedCampus === 'All') {
-      return societies;}
+      return societies;
+    }
     return societies.filter((s: Society) => s.campus === selectedCampus);
-  }, [selectedCampus, societies]); // Add societies to the dependency array to ensure the list updates when society names change
+  }, [selectedCampus, societies]);
 
   return (
     <View style={styles.screen}>
@@ -31,7 +32,10 @@ export default function ClubsScreen() {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.title}>Clubs/ Societies</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>Clubs/ Societies</Text>
+              <GlobalSearch suAnnouncements={suAnnouncements} />
+            </View>
 
             <Pressable
               onPress={() => setIsOpen((prev) => !prev)}
@@ -87,7 +91,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingHorizontal: 6,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
   title: {
+    flex: 1,
     fontSize: 28,
     fontWeight: '700',
     color: '#000000',

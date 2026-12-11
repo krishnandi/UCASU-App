@@ -59,7 +59,7 @@ export default function AppTabsWeb() {
         options={{
           title: 'Dashboard',
           // Hide the tab for non-presidents. true -> undefined, false -> null
-          href: isPresident ? undefined : null, 
+          href: isPresident || currentUser.role === 'staff' ? undefined : null, 
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'briefcase' : 'briefcase-outline'}
