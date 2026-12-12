@@ -1,56 +1,168 @@
-# Welcome to your Expo app 👋
+# UCA SU App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The UCA SU App is a mobile app for University for the Creative Arts (UCA) students to find societies, join them and track Students' Union (SU) events in one place. It replaces the current route of browsing the SU website, which has broken pages, missing information and no calendar for society events.
 
-## Get started
+## Summary
 
-1. Install dependencies
+- **Platform:** iOS, Android and web from one codebase, built with React Native and Expo.
+- **Users:** three roles: student, society president and UCA staff.
+- **Data:** 48 seeded societies across Farnham (41), Canterbury (6) and Epsom (1), plus seeded events and SU announcements.
+- **Status:** working prototype. Login is a demo role picker and all data is stored on the device. There is no backend yet.
+
+## The problem
+
+Students find societies and events through the SU website. In a verbal survey, [88%] of students we asked said they prefer a mobile app to a website. Students reported broken links, empty society pages, slow ticket booking and no way to track society events in a calendar.
+
+## Features
+
+### Students
+
+- Browse all active societies and filter by name with the search bar.
+- Open a society page to read its info, upcoming events and latest announcements.
+- Join a society and save events. The app stores these per user.
+- Read SU announcements on the Home tab.
+
+### Society presidents
+
+- Edit their society's name, description and membership price.
+- Create, edit and delete events, with a date and time picker and an optional photo.
+- Post and delete announcements, with an optional photo.
+
+### UCA staff
+
+- Open a staff hub from the Dashboard tab.
+- Manage any society's info, events and posts.
+- Close membership, archive a society, restore it or delete it.
+- Post, edit and delete SU announcements and SU events.
+- Choose which society the demo president account manages.
+
+Students cannot join closed societies, and archived societies are hidden from them. The Dashboard tab only appears for presidents and staff.
+
+## Tech stack
+
+| Area | Tool | Version |
+|---|---|---|
+| Framework | React Native | 0.88.2 |
+| Toolchain | Expo SDK | 58 |
+| Navigation | Expo Router (file-based routing) | 58.1 |
+| Language | TypeScript | 6.0 |
+| Local storage | AsyncStorage | 2.2.0 |
+| Images | expo-image, expo-image-picker | 58.0 |
+| Date input | @react-native-community/datetimepicker | 9.2.1 |
+
+We chose React Native with Expo because one codebase covers iOS and Android, and testers can run the app in Expo Go without an app store release.
+
+We use Expo Router because each file in `src/app/` becomes a screen, so the folder structure matches the app's navigation.
+
+## Getting started
+
+### Requirements
+
+- Node.js [version]
+- npm
+- Expo Go on a phone, or an iOS simulator or Android emulator
+
+### Setup
+
+1. Clone the repository.
+
+   ```bash
+   git clone https://github.com/krishnandi/UCASU-App.git
+   cd UCASU-App
+   ```
+
+2. Install dependencies.
 
    ```bash
    npm install
    ```
 
-2. Start the app
+3. Start the development server.
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. Scan the QR code with Expo Go, or press `i` for the iOS simulator or `a` for the Android emulator.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Log in
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The login screen offers three demo accounts. Pick one to enter the app in that role.
 
-## Get a fresh project
+| Role | Demo user | What they can access |
+|---|---|---|
+| Student | Crystxl Student | Home, Clubs, Explore, Profile |
+| Society President | Sam President | As above, plus the Dashboard for their society |
+| UCA Staff | Jordan UCA Staff | As above, plus the staff hub |
 
-When you're ready, run:
+### Reset the data
 
-```bash
-npm run reset-project
+All changes save to the device. To return to the seed data, open the Dashboard as a president or staff member and tap **Reset demo data**.
+
+## Project structure
+
+```
+src/
+  app/            Screens. Each file is a route (Expo Router).
+    login.tsx     Demo role picker
+    (tabs)/       Home, Clubs, Explore, Dashboard and Profile tabs
+  components/     Shared UI: SocietyCard, GlobalSearch, EventDateTimeField
+  context/        Auth, society data and member data providers
+  data/           Seed data and the AsyncStorage persistence layer
+  hooks/          Theme and colour scheme hooks
+  utils/          Date formatting and photo picking
+assets/images/    Society logos, event images and app icons
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## How the data works
 
-### Other setup steps
+The app keeps seed data in `src/data/` and stores every change as a patch in AsyncStorage under the key `ucasu:society-data`. On load, it applies the patches to the seed data. This keeps the seed data unchanged, so a reset only has to clear the patches.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Member data, which covers joined societies and saved events, is stored separately for each user under `ucasu:member:<userId>`.
 
-## Learn more
+## Development checks
 
-To learn more about developing your project with Expo, look at the following resources:
+Run lint and a type check before you commit.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo lint
+npx tsc --noEmit
+```
 
-## Join the community
+## Limitations
 
-Join our community of developers creating universal apps.
+- **No real login.** `loginWithDemoRole` in `src/data/auth.ts` returns a fixed demo user. It does not connect to UCA accounts.
+- **No backend.** Data lives on one device. Changes do not sync between users or devices.
+- **Mock data only.** Societies, events and announcements are seeded by hand. The app uses no real student data.
+- **No ticket payments.** Prices are shown but students cannot buy tickets in the app.
+- **Not released.** The app runs in Expo Go and has not been submitted to the App Store or Google Play.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Open issues
+
+- `src/context/member_context.tsx` duplicates `member-context.tsx` and is not imported anywhere.
+- `join-and-save.patch` and `package.backup.json` are leftover files in the repository root.
+- `LICENSE` is the default Expo template licence. It needs to be updated for this project.
+- `Society.events` in `src/data/societies.ts` is deprecated. Events should link through `CampusEvent.societyId` only.
+- [Add any open bugs from testing]
+
+## Testing
+
+[Describe who tested the app, how many testers, which tasks they did and what changed as a result.]
+
+## Next steps
+
+1. Replace demo login with UCA single sign-on or the SU's [membership platform] API.
+2. Move data to a shared backend, such as [Supabase or Firebase], so changes reach every user.
+3. Connect to live SU society and event data.
+4. Add ticket booking.
+5. Build with EAS and release a test version through TestFlight and Google Play internal testing.
+
+## Team
+
+| Name | Role | GitHub |
+|---|---|---|
+| Krish Nandi | [role] | [@krishnandi](https://github.com/krishnandi) |
+| Miu Ebihara | Developer | [@Miupan](https://github.com/Miupan) |
+| Shrey Parekh | Research and design | [username] |
+
+Built for the FCSC5006 Career Catalyst module at UCA, December 2026.
