@@ -165,4 +165,3 @@ npx tsc --noEmit
 | Miu Ebihara | Developer | [@Miupan](https://github.com/Miupan) |
 | Shrey Parekh | Research and design | [@PShrey](https://github.com/PShrey12) |
 
-Built for the FCSC5006 Career Catalyst module at UCA, December 2026.
