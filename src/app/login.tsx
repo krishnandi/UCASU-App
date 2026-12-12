@@ -20,7 +20,7 @@ import type { UserRole } from '@/data/auth';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const ROLE_PRESETS: { role: UserRole; label: string; email: string }[] = [
-  { role: 'student', label: 'Student', email: 'alex.student@students.uca.ac.uk' },
+  { role: 'student', label: 'Student', email: 'crystxl.student@students.uca.ac.uk' },
   { role: 'president', label: 'Society President', email: 'sam.pres@students.uca.ac.uk' },
   { role: 'staff', label: 'UCA Staff', email: 'jordan.staff@uca.ac.uk' },
 ];

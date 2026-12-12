@@ -8,7 +8,7 @@ export type DemoUser = {
 };
 
 export const DEMO_USERS: Record<UserRole, DemoUser> = {
-  student: { id: 'u-1', name: 'Alex Student', role: 'student' },
+  student: { id: 'u-1', name: 'Crystxl Student', role: 'student' },
   president: { id: 'u-2', name: 'Sam President', role: 'president', societyId: 'soc-1' },
   staff: { id: 'u-3', name: 'Jordan UCA Staff', role: 'staff' },
 };
