@@ -10,7 +10,7 @@ export type DemoUser = {
 export const DEMO_USERS: Record<UserRole, DemoUser> = {
   student: { id: 'u-1', name: 'Crystxl Student', role: 'student' },
   president: { id: 'u-2', name: 'Sam President', role: 'president', societyId: 'soc-1' },
-  staff: { id: 'u-3', name: 'Jordan UCA Staff', role: 'staff' },
+  staff: { id: 'u-3', name: 'Jordan SU Staff', role: 'staff' },
 };
 
 export async function loginWithDemoRole(role: UserRole): Promise<DemoUser> {

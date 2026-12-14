@@ -22,7 +22,7 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const ROLE_PRESETS: { role: UserRole; label: string; email: string }[] = [
   { role: 'student', label: 'Student', email: 'crystxl.student@students.uca.ac.uk' },
   { role: 'president', label: 'Society President', email: 'sam.pres@students.uca.ac.uk' },
-  { role: 'staff', label: 'UCA Staff', email: 'jordan.staff@uca.ac.uk' },
+  { role: 'staff', label: 'SU Staff', email: 'jordan.staff@uca.ac.uk' },
 ];
 
 const BACKGROUND_IMAGE = require('../../assets/images/background.jpg');
