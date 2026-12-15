@@ -20,6 +20,7 @@ import { GlobalSearch } from '@/components/GlobalSearch';
 
 import { useAuth } from '@/context/auth-context';
 import { useSocietyData } from '@/context/society-data-context';
+import { formatEventDate } from '@/utils/formatEventDate';
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'] as const;
 
@@ -35,7 +36,17 @@ export default function HomeScreen() {
 
   const firstName = currentUser.name.split(' ')[0];
 
-  const { announcements: societyPosts, getSociety, suAnnouncements } = useSocietyData();
+  const { announcements: societyPosts, getSociety, suAnnouncements, events } = useSocietyData();
+
+  // Next few upcoming events for the selected campus, soonest first
+  const upcomingEvents = useMemo(() => {
+    const now = Date.now();
+    return events
+      .filter((e) => selectedCampus === 'All' || e.campus === selectedCampus)
+      .filter((e) => new Date(e.startsAt).getTime() >= now)
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+      .slice(0, 5);
+  }, [events, selectedCampus]);
 
   const visibleSocietyPosts = societyPosts
     .filter((post) => selectedCampus === 'All' || getSociety(post.societyId)?.campus === selectedCampus)
@@ -101,8 +112,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Announcements</Text>
-
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -123,6 +132,53 @@ export default function HomeScreen() {
             );
           })}
         </ScrollView>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitleInline}>Upcoming events</Text>
+          <Pressable onPress={() => router.push('/(tabs)/explore')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </Pressable>
+        </View>
+
+        {upcomingEvents.length === 0 ? (
+          <View style={styles.emptyEvents}>
+            <Text style={styles.meta}>No upcoming events for this campus yet.</Text>
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.eventRow}
+          >
+            {upcomingEvents.map((event) => (
+              <Pressable
+                key={event.id}
+                onPress={() =>
+                  router.push(
+                    { pathname: '/(tabs)/explore/[eventId]', params: { eventId: event.id } },
+                    { withAnchor: true },
+                  )
+                }
+                style={({ pressed }) => [styles.eventCard, pressed && styles.pressed]}
+              >
+                <Image source={event.image} style={styles.eventImage} resizeMode="cover" />
+                <View style={styles.eventBody}>
+                  <Text style={styles.eventDate}>{formatEventDate(event.startsAt)}</Text>
+                  <Text style={styles.eventTitle} numberOfLines={1}>
+                    {event.title}
+                  </Text>
+                  <Text style={styles.meta} numberOfLines={1}>
+                    {event.campus} · {event.venue} ·{' '}
+                    {event.price === 0 ? 'Free' : `£${event.price.toFixed(2)}`}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+
+        <Text style={styles.sectionTitle}>Announcements</Text>
+
 
         <View style={styles.cardList}>
           {/* Society posts first, newest first */}
@@ -297,6 +353,56 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0F172A',
     marginBottom: 10,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  sectionTitleInline: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  seeAll: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0F766E',
+  },
+  eventRow: {
+    gap: 12,
+    paddingBottom: 20,
+  },
+  emptyEvents: {
+    paddingBottom: 20,
+  },
+  eventCard: {
+    width: 240,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  eventImage: {
+    width: '100%',
+    height: 110,
+    backgroundColor: '#E2E8F0',
+  },
+  eventBody: {
+    padding: 12,
+    gap: 2,
+  },
+  eventDate: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0D9488',
+  },
+  eventTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F172A',
   },
   campusRow: {
     gap: 8,
